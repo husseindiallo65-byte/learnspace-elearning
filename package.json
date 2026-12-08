@@ -1,15 +1,31 @@
 {
   "name": "learnspace-elearning",
-  "private": true,
   "version": "1.0.0",
+  "private": true,
+  "description": "Projet frontend pédagogique construit avec React, Vite, React Router et CSS. Aucun backend ni API n'est nécessaire.",
+  "homepage": "https://github.com/husseindiallo65-byte/learnspace-elearning#readme",
+  "bugs": {
+    "url": "https://github.com/husseindiallo65-byte/learnspace-elearning/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/husseindiallo65-byte/learnspace-elearning.git"
+  },
+  "license": "ISC",
+  "author": "",
   "type": "module",
+  "main": "vite.config.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
     "lucide-react": "^1.61.0",
+    "mongoose": "^9.13.1",
+    "nodemon": "^3.1.14",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.28.0"

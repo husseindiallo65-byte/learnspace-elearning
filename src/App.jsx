@@ -26,8 +26,8 @@ export default function App() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const { pathname } = location;
   const [isRefreshing, setIsRefreshing] = useState(true);
-  const hideHeader = pathname === "/dashboard" || pathname.startsWith("/admin") || pathname === "/" || pathname.startsWith("/course/");
-  const hideFooter = pathname === "/dashboard" || pathname.startsWith("/admin") || pathname.startsWith("/course/");
+  const hideHeader = pathname.startsWith("/dashboard") || pathname.startsWith("/admin") || pathname === "/" || pathname.startsWith("/course/");
+  const hideFooter = pathname.startsWith("/dashboard") || pathname.startsWith("/admin") || pathname.startsWith("/course/");
 
   useEffect(() => {
     setIsRefreshing(true);

@@ -258,7 +258,7 @@ export default function Home() {
             </button>
             {dashboardMenuOpen && (
               <div className="dashboard-choice-menu" role="menu" aria-label="Choisir un tableau de bord">
-                <Link role="menuitem" to="/dashboard" onClick={() => setDashboardMenuOpen(false)}>
+                <Link role="menuitem" to="/dashboard/student" onClick={() => setDashboardMenuOpen(false)}>
                   <span className="dashboard-choice-icon student" aria-hidden="true">É</span>
                   <span><strong>Dashboard étudiant</strong><small>Mes cours et ma progression</small></span>
                 </Link>

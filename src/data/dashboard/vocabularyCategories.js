@@ -1,0 +1,1 @@
+export const vocabularyCategories = ["Tout", "Études", "Travail", "Vie quotidienne"];
