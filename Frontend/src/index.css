@@ -156,9 +156,18 @@ main { flex: 1; }
 .footer-links a { color: #0a0a0a; font-size: 12px; }
 .footer-links a:hover { color: var(--primary-deep); }
 .footer-inner small { grid-column: 1 / -1; border-top: 1px solid var(--border); padding-top: 18px; text-align: center; }
-.back-to-top { position: fixed; right: 24px; bottom: 24px; z-index: 30; display: grid; width: 26px; height: 26px; place-items: center; border: 1px solid #66b878; border-radius: 50%; background: #66b878; color: #131313; box-shadow: 0 8px 24px #0000001a; transition: transform .2s, background .2s, color .2s; }
-.back-to-top:hover { transform: translateY(-3px); background: #ffffff; color: #131313; }
-.back-to-top svg { width: 11px; height: 11px; }
+.back-to-top { position: fixed; right: 22px; bottom: 22px; z-index: 30; display: grid; width: 48px; height: 48px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #ffffff; color: #131313; box-shadow: 0 8px 24px #00000026; animation: back-to-top-in .3s ease-out; transition: transform .2s, background .2s, color .2s; }
+.back-to-top:hover { transform: translateY(-3px); background: #66b878; }
+.back-to-top > svg { grid-area: 1 / 1; }
+.back-to-top-ring { width: 48px; height: 48px; transform: rotate(-90deg); }
+.back-to-top-track, .back-to-top-bar { fill: none; stroke-width: 3; }
+.back-to-top-track { stroke: #e0e0e0; }
+.back-to-top-bar { stroke: #2f7a42; stroke-linecap: round; transition: stroke-dashoffset .12s linear; }
+.back-to-top:hover .back-to-top-track { stroke: #ffffff66; }
+.back-to-top:hover .back-to-top-bar { stroke: #131313; }
+.back-to-top-arrow { width: 18px; height: 18px; }
+@keyframes back-to-top-in { from { opacity: 0; transform: translateY(12px) scale(.85); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .back-to-top { animation: none; } .back-to-top-bar { transition: none; } }
 .page-refresh-loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #0a0a0ad1; }
 .page-refresh-loader-ring { display: grid; width: 92px; height: 92px; place-items: center; border: 2px solid #66b87880; border-top-color: #66b878; border-radius: 50%; box-shadow: 0 0 22px #0000001a; animation: page-refresh-spin .85s linear infinite; }
 .page-refresh-loader-icon { width: 52px; height: 52px; background: #66b878; -webkit-mask: url("./assets/learnspace-logo.png") center / contain no-repeat; mask: url("./assets/learnspace-logo.png") center / contain no-repeat; }

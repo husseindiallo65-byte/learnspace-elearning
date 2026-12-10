@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
-import { LayoutDashboard, LogOut } from "lucide-react";
-import { useAuth, ROLE_LABELS } from "../auth/AuthContext";
+import { LogOut } from "lucide-react";
+import { useAuth } from "../auth/AuthContext";
 import { getSiteSettings } from "../utils/adminSettings.js";
 
 /** Unique barre de navigation du site (visiteurs et utilisateurs connectés). */
 export default function Header() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const { isAuthenticated, role, homePath, logout } = useAuth();
+  const { isAuthenticated, logout } = useAuth();
   const siteSettings = getSiteSettings();
   const close = () => setOpen(false);
 
@@ -34,12 +34,7 @@ export default function Header() {
           <Link to="/#categories" onClick={close}>Catégories</Link>
           <Link to="/#contact" onClick={close}>Contact</Link>
           {isAuthenticated && (
-            <>
-              <NavLink to={homePath} onClick={close}>
-                <LayoutDashboard size={16} /> Mon tableau de bord{role ? ` (${ROLE_LABELS[role] || role})` : ""}
-              </NavLink>
-              <button className="mobile-auth-action" type="button" onClick={handleLogout}>Se déconnecter</button>
-            </>
+            <button className="mobile-auth-action" type="button" onClick={handleLogout}>Se déconnecter</button>
           )}
         </nav>
         {isAuthenticated ? (
