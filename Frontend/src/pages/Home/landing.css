@@ -1,0 +1,60 @@
+/*
+ * Tailwind v4 limité à la landing page : thème + utilitaires uniquement (pas de preflight),
+ * pour ne pas modifier le rendu des autres pages. Les utilitaires sont « important »
+ * afin de l'emporter sur le CSS global historique.
+ * Tokens alignés sur la direction « papier / encre / vert » de la référence.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) important source(none);
+@source "./Home.jsx";
+@source "../../components/ui";
+@source "../Dashboard/student";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: #ffffff;
+  --color-foreground: #0a0a0a;
+  --color-card: #ffffff;
+  --color-card-foreground: #0a0a0a;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #0a0a0a;
+  --color-primary: #66b878;
+  --color-primary-foreground: #0a0a0a;
+  --color-primary-soft: #ddefe1;
+  --color-primary-deep: #2f7a42;
+  --color-secondary: #f5f5f5;
+  --color-secondary-foreground: #0a0a0a;
+  --color-muted: #f5f5f5;
+  --color-muted-foreground: #5c5c5c;
+  --color-accent: #ebebeb;
+  --color-accent-foreground: #0a0a0a;
+  --color-border: #e0e0e0;
+  --color-input: #b8b8b8;
+  --color-ring: #66b878;
+  --color-ink: #0a0a0a;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+}
+
+.landing-root {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.landing-root img { display: block; max-width: 100%; }
+.landing-root :is(h1, h2, h3, p, ul, ol, figure, dl, dd) { margin: 0; }
+.landing-root img { height: auto; }
+.landing-root :is(ul, ol) { padding: 0; list-style: none; }
+.landing-root :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+.landing-logo {
+  background-color: var(--color-primary);
+  -webkit-mask: url("../../assets/learnspace-logo.png") center / contain no-repeat;
+  mask: url("../../assets/learnspace-logo.png") center / contain no-repeat;
+}

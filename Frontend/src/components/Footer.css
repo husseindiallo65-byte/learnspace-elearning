@@ -1,0 +1,236 @@
+.ls-footer {
+  position: relative;
+  width: 100%;
+  margin-top: auto;
+  overflow: hidden;
+  color: #ffffff;
+  background: #000000;
+}
+
+.ls-footer-container {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr 1fr;
+  gap: 80px;
+  max-width: 1450px;
+  margin: 0 auto;
+  padding: 65px 40px 55px;
+}
+
+.ls-footer-brand,
+.ls-footer-column,
+.ls-footer-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ls-footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  color: #ffffff;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.ls-footer-logo > span:last-child > span {
+  color: #2f7a42;
+}
+
+.ls-footer-logo-icon {
+  display: flex;
+  width: 45px;
+  height: 45px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #66b8784d;
+  border-radius: 13px;
+  color: #2f7a42;
+  background: #66b87814;
+  transition: 0.3s;
+}
+
+.ls-footer-logo:hover .ls-footer-logo-icon {
+  transform: translateY(-3px);
+  background: #66b8782e;
+}
+
+.ls-footer-brand p {
+  margin: 18px 0 25px;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.ls-footer-socials {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ls-footer-socials a {
+  display: flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ffffff1a;
+  border-radius: 12px;
+  color: #ffffff;
+  background: #ffffff0a;
+  transition: all 0.3s ease;
+}
+
+.ls-footer-socials a:hover {
+  transform: translateY(-4px);
+  border-color: #66b878;
+  color: #000000;
+  background: #66b878;
+}
+
+.ls-footer-socials img {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+.ls-footer-column h4,
+.ls-footer-contact h4 {
+  margin: 8px 0 23px;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ls-footer-column a {
+  position: relative;
+  margin-bottom: 15px;
+  color: #ffffff;
+  font-size: 14px;
+  transition: 0.25s;
+}
+
+.ls-footer-column a:hover {
+  transform: translateX(5px);
+  color: #2f7a42;
+}
+
+.ls-footer-contact p {
+  max-width: 300px;
+  margin: 0 0 22px;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.ls-footer-email-field {
+  display: flex;
+  width: min(100%, 340px);
+  min-height: 46px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid #ffffff1f;
+  border-radius: 10px;
+  background: #ffffff0a;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.ls-footer-email-field:focus-within {
+  border-color: #66b878;
+  background: #ffffff12;
+}
+
+.ls-footer-email-field svg {
+  flex-shrink: 0;
+  color: #2f7a42;
+}
+
+.ls-footer-email-field input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: #ffffff;
+  background-color: transparent;
+  box-shadow: none;
+  font-size: 13px;
+}
+
+.ls-footer-email-field input:focus-visible {
+  outline: none;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.ls-footer-email-field input::placeholder {
+  color: #ffffff;
+  opacity: 0.7;
+}
+
+.ls-footer-bottom {
+  border-top: 1px solid #ffffff14;
+}
+
+.ls-footer-bottom-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 1450px;
+  margin: 0 auto;
+  padding: 22px 40px;
+}
+
+.ls-footer-bottom p,
+.ls-footer-bottom span {
+  margin: 0;
+  color: #ffffff;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .ls-footer-container {
+    grid-template-columns: 1fr 1fr;
+    gap: 45px;
+    padding: 50px 30px;
+  }
+
+  .ls-footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .ls-footer-bottom-container {
+    padding: 20px 30px;
+  }
+}
+
+@media (max-width: 600px) {
+  .ls-footer-container {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding: 40px 22px;
+  }
+
+  .ls-footer-brand {
+    grid-column: auto;
+  }
+
+  .ls-footer-column h4,
+  .ls-footer-contact h4 {
+    margin-bottom: 18px;
+  }
+
+  .ls-footer-bottom-container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 20px 22px;
+  }
+
+  .ls-footer-email-field input {
+    font-size: 13px;
+  }
+}

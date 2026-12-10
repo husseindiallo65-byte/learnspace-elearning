@@ -1,0 +1,23 @@
+{
+  "name": "learnspace-backend",
+  "version": "1.0.0",
+  "description": "Backend API for LearnSpace E-Learning with Fastify, PostgreSQL and Redis",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test",
+    "create-admin": "node database/seeds/createAdmin.js"
+  },
+  "dependencies": {
+    "@fastify/cors": "^9.0.1",
+    "@fastify/jwt": "^8.0.1",
+    "bcrypt": "^5.1.1",
+    "dotenv": "^16.4.5",
+    "fastify": "^4.26.2",
+    "pg": "^8.11.3",
+    "redis": "^4.6.13",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {}
+}
