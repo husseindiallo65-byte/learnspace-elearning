@@ -1,4 +1,4 @@
-# LearnSpace — Plateforme e-learning React
+# Zion Académie — Plateforme e-learning React
 
 Projet frontend pédagogique construit avec React, Vite, React Router et CSS. Aucun backend ni API n'est nécessaire.
 
@@ -68,7 +68,7 @@ Les données d'exemple des formations se trouvent dans `src/data/courses.js`. Le
 ```bash
 git init
 git add .
-git commit -m "Initialisation du projet LearnSpace"
+git commit -m "Initialisation du projet Zion Académie"
 ```
 
 Crée ensuite un dépôt GitHub et suis les instructions de GitHub pour connecter le dépôt distant puis pousser ton code.

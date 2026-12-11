@@ -1,8 +1,6 @@
 import { Link } from "react-router-dom";
-import {
-  Layers,
-  Mail,
-} from "lucide-react";
+import { Mail } from "lucide-react";
+import logoImg from "../assets/logo.png";
 import "./Footer.css";
 import instagramIcon from "../assets/social/instagram.png";
 import youtubeIcon from "../assets/social/youtube.png";
@@ -17,7 +15,7 @@ function Footer() {
       <div className="ls-footer-container">
         <div className="ls-footer-brand">
           <Link to="/" className="ls-footer-logo">
-            <span className="ls-footer-logo-icon"><Layers size={29} /></span>
+            <span className="ls-footer-logo-icon"><img src={logoImg} alt="" /></span>
             <span>{siteSettings.name}</span>
           </Link>
 
@@ -43,9 +41,9 @@ function Footer() {
           <h4>Explorer</h4>
           <Link to="/#accueil">Accueil</Link>
           <Link to="/#formations">Formations</Link>
-          <Link to="/#categories">Catégories</Link>
+          <Link to="/categories">Catégories</Link>
           <Link to="/#benefits">Apprendre autrement</Link>
-          <Link to="/#contact">Contact</Link>
+          <Link to="/contact">Contact</Link>
         </nav>
 
         <div className="ls-footer-contact">

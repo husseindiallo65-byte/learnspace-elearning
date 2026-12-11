@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthContext";
+import PageLoader from "../components/PageLoader.jsx";
 
 /**
  * Garde de route.
@@ -12,11 +13,7 @@ export default function ProtectedRoute({ children, roles }) {
 
   if (isLoading) {
     return (
-      <div className="page-refresh-loader" role="status" aria-label="Chargement de la page">
-        <span className="page-refresh-loader-ring">
-          <span className="page-refresh-loader-icon" aria-hidden="true" />
-        </span>
-      </div>
+      <PageLoader />
     );
   }
 

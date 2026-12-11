@@ -60,7 +60,7 @@ export default function Auth({ mode }) {
         <div className="panel auth-card">
           <div className="auth-form-panel">
             <div className="auth-heading">
-              <span className="eyebrow">LEARNSPACE · ESPACE MEMBRE</span>
+              <span className="eyebrow">ZION ACADÉMIE · ESPACE MEMBRE</span>
               <h1>{isRegistration ? "Créer un compte étudiant" : "Connexion"}</h1>
               <p className="auth-intro">
                 {isRegistration
@@ -153,10 +153,10 @@ export default function Auth({ mode }) {
           <aside className="auth-image-panel">
             <img
               src={authImage}
-              alt="Image d’illustration de l’espace d’inscription LearnSpace"
+              alt="Image d’illustration de l’espace d’inscription Zion Académie"
             />
             <div className="auth-image-overlay">
-              <span>LEARNSPACE</span>
+              <span>ZION ACADÉMIE</span>
               <h2>Apprends aujourd'hui, construis ton avenir.</h2>
             </div>
           </aside>

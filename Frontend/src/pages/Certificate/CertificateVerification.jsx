@@ -31,7 +31,7 @@ export default function CertificateVerification() {
     instructor_name: certificate.instructorName,
     duration: certificate.duration,
     score: certificate.score == null ? "—" : `${certificate.score}%`,
-    signature_name: certificate.settings.signatureName || "Direction LearnSpace",
+    signature_name: certificate.settings.signatureName || "Direction Zion Académie",
     signature_title: certificate.settings.signatureTitle,
   };
 
@@ -46,7 +46,7 @@ export default function CertificateVerification() {
           <CertificateCanvas template={certificate.template} variables={variables} preview />
         </div>
         <p className="certificate-local-disclaimer">Vérification locale uniquement : ce résultat provient du stockage de ce navigateur et ne constitue pas une preuve d’authenticité publique.</p>
-        <Link className="button button-ghost" to="/">Retour à LearnSpace</Link>
+        <Link className="button button-ghost" to="/">Retour à Zion Académie</Link>
       </div>
     </section>
   );

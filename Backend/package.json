@@ -1,7 +1,7 @@
 {
   "name": "learnspace-backend",
   "version": "1.0.0",
-  "description": "Backend API for LearnSpace E-Learning with Fastify, PostgreSQL and Redis",
+  "description": "Backend API for Zion Académie E-Learning with Fastify, PostgreSQL and Redis",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

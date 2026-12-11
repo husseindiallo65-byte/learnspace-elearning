@@ -3,10 +3,10 @@ const CERTIFICATE_SETTINGS_KEY = "learnspace-certificate-settings";
 const CATEGORIES_KEY = "learnspace-course-categories";
 
 const defaultSiteSettings = {
-  name: "LearnSpace",
+  name: "Zion Académie",
   tagline: "Apprends aujourd'hui, construis ton avenir.",
   supportEmail: "husseindiallo65@gmail.com",
-  accentColor: "#66B878",
+  accentColor: "#00f08b",
 };
 
 function read(key, fallback) {
@@ -21,7 +21,10 @@ function read(key, fallback) {
 }
 
 export function getSiteSettings() {
-  return { ...defaultSiteSettings, ...read(SITE_SETTINGS_KEY, {}) };
+  const saved = read(SITE_SETTINGS_KEY, {});
+  // Ancien nom par défaut : on passe automatiquement au nouveau nom.
+  if (saved.name === "LearnSpace") delete saved.name;
+  return { ...defaultSiteSettings, ...saved };
 }
 
 export function saveSiteSettings(settings) {
@@ -34,11 +37,11 @@ export function getCertificateSettings() {
     title: "Certificat de réussite",
     kicker: "CERTIFICAT DE RÉUSSITE",
     description: "et complété avec succès les objectifs de cette formation.",
-    issuer: "LearnSpace",
+    issuer: "Zion Académie",
     issuerTitle: "Plateforme e-learning",
     signatureName: "",
     signatureTitle: "Direction pédagogique",
-    accentColor: "#66B878",
+    accentColor: "#00f08b",
     logoUrl: "",
     requireAllChapters: true,
     requireQuizPass: false,

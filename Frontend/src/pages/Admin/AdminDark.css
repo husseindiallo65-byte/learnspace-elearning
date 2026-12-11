@@ -1,0 +1,174 @@
+/* Thème sombre de l'espace administrateur (activé par data-theme="dark" sur .admin-dashboard).
+   Chargé en dernier : il surcharge les couleurs claires de AdminDashboard.css et AdminShell.css. */
+.admin-dashboard { transition: background 0.25s ease, color 0.25s ease; }
+.admin-dashboard[data-theme="dark"] {
+  --ad-ink: #f2f2f2;
+  --ad-muted: #a3a3a3;
+  --ad-border: #2c2c2c;
+  --ad-surface: #121212;
+  --ad-card: #1a1a1a;
+  --ad-green: #00f08b;
+  --ad-green-deep: #3be39a;
+  --ad-green-soft: rgb(0 240 139 / 0.14);
+  color-scheme: dark;
+  color: var(--ad-ink);
+  background: var(--ad-surface);
+}
+
+/* Surfaces */
+.admin-dashboard[data-theme="dark"] .admin-sidebar,
+.admin-dashboard[data-theme="dark"] .admin-topbar,
+.admin-dashboard[data-theme="dark"] .admin-logout-link,
+.admin-dashboard[data-theme="dark"] .admin-icon-button,
+.admin-dashboard[data-theme="dark"] .admin-mobile-menu,
+.admin-dashboard[data-theme="dark"] .admin-popover,
+.admin-dashboard[data-theme="dark"] .adm-stat,
+.admin-dashboard[data-theme="dark"] .adm-card,
+.admin-dashboard[data-theme="dark"] .admin-stats article,
+.admin-dashboard[data-theme="dark"] .admin-overview-card,
+.admin-dashboard[data-theme="dark"] .admin-quick-access,
+.admin-dashboard[data-theme="dark"] .admin-tool-card,
+.admin-dashboard[data-theme="dark"] .admin-catalog,
+.admin-dashboard[data-theme="dark"] .admin-editor,
+.admin-dashboard[data-theme="dark"] .admin-chapter-card,
+.admin-dashboard[data-theme="dark"] .admin-danger-button { background: var(--ad-card); border-color: var(--ad-border); box-shadow: none; }
+.admin-dashboard[data-theme="dark"] .admin-search-field,
+.admin-dashboard[data-theme="dark"] .adm-segmented { background: var(--ad-surface); border-color: var(--ad-border); }
+.admin-dashboard[data-theme="dark"] .admin-search-field:focus-within { background: var(--ad-card); border-color: var(--ad-ink); }
+.admin-dashboard[data-theme="dark"] .adm-segmented button.is-active { background: var(--ad-card); color: var(--ad-ink); }
+.admin-dashboard[data-theme="dark"] .admin-module-card,
+.admin-dashboard[data-theme="dark"] .admin-image-fieldset,
+.admin-dashboard[data-theme="dark"] .admin-image-upload,
+.admin-dashboard[data-theme="dark"] .admin-report-stats > div,
+.admin-dashboard[data-theme="dark"] .admin-course-cover,
+.admin-dashboard[data-theme="dark"] .admin-add-content-button,
+.admin-dashboard[data-theme="dark"] .admin-draft-hint { background: var(--ad-surface); border-color: var(--ad-border); }
+.admin-dashboard[data-theme="dark"] .admin-course-row,
+.admin-dashboard[data-theme="dark"] .admin-category-list > div,
+.admin-dashboard[data-theme="dark"] .admin-report-list > div,
+.admin-dashboard[data-theme="dark"] .admin-quick-access a,
+.admin-dashboard[data-theme="dark"] .admin-certificate-rules,
+.admin-dashboard[data-theme="dark"] .admin-search { border-color: var(--ad-border); }
+.admin-dashboard[data-theme="dark"] .admin-course-row:hover,
+.admin-dashboard[data-theme="dark"] .admin-course-row.is-selected,
+.admin-dashboard[data-theme="dark"] .admin-quick-access a:hover { background: var(--ad-green-soft); border-color: var(--ad-green); }
+
+/* Champs */
+.admin-dashboard[data-theme="dark"] input:not([type="checkbox"]):not([type="color"]),
+.admin-dashboard[data-theme="dark"] select,
+.admin-dashboard[data-theme="dark"] textarea,
+.admin-dashboard[data-theme="dark"] .admin-teacher-form input { background: var(--ad-surface); border-color: var(--ad-border); color: var(--ad-ink); }
+.admin-dashboard[data-theme="dark"] .admin-search-field input,
+.admin-dashboard[data-theme="dark"] .adm-inline-search input,
+.admin-dashboard[data-theme="dark"] .admin-search input { background: transparent; border: 0; }
+.admin-dashboard[data-theme="dark"] input::placeholder,
+.admin-dashboard[data-theme="dark"] textarea::placeholder { color: #737373; }
+
+/* Textes */
+.admin-dashboard[data-theme="dark"] .admin-sidebar-brand,
+.admin-dashboard[data-theme="dark"] .admin-nav-link,
+.admin-dashboard[data-theme="dark"] .admin-logout-link,
+.admin-dashboard[data-theme="dark"] .admin-topbar-title,
+.admin-dashboard[data-theme="dark"] .admin-brand,
+.admin-dashboard[data-theme="dark"] .admin-stats article strong,
+.admin-dashboard[data-theme="dark"] .admin-overview-card h2,
+.admin-dashboard[data-theme="dark"] .admin-quick-access h2,
+.admin-dashboard[data-theme="dark"] .admin-tools-heading h2,
+.admin-dashboard[data-theme="dark"] .admin-tool-card h3,
+.admin-dashboard[data-theme="dark"] .admin-section-heading h2,
+.admin-dashboard[data-theme="dark"] .admin-editor-heading h2,
+.admin-dashboard[data-theme="dark"] .admin-course-copy strong,
+.admin-dashboard[data-theme="dark"] .admin-empty strong,
+.admin-dashboard[data-theme="dark"] .admin-tool-muted strong,
+.admin-dashboard[data-theme="dark"] .admin-certificate-rules legend,
+.admin-dashboard[data-theme="dark"] .admin-category-list > div,
+.admin-dashboard[data-theme="dark"] .admin-report-list > div,
+.admin-dashboard[data-theme="dark"] .admin-quick-access a { color: var(--ad-ink); }
+.admin-dashboard[data-theme="dark"] .admin-nav-link { color: #d4d4d4; }
+.admin-dashboard[data-theme="dark"] .admin-nav-link > svg:first-child,
+.admin-dashboard[data-theme="dark"] .admin-logout-link > svg { color: #a3a3a3; }
+.admin-dashboard[data-theme="dark"] .admin-nav-link:hover,
+.admin-dashboard[data-theme="dark"] .admin-logout-link:hover { color: var(--ad-ink); background: rgb(255 255 255 / 0.06); }
+.admin-dashboard[data-theme="dark"] .admin-nav-link:hover > svg:first-child,
+.admin-dashboard[data-theme="dark"] .admin-logout-link:hover > svg { color: var(--ad-ink); }
+.admin-dashboard[data-theme="dark"] .admin-nav-link.is-active { color: var(--ad-green-deep); background: var(--ad-green-soft); }
+.admin-dashboard[data-theme="dark"] .admin-nav-link.is-active > svg { color: var(--ad-green-deep); }
+.admin-dashboard[data-theme="dark"] .admin-nav-label { color: #8a8a8a; }
+.admin-dashboard[data-theme="dark"] .admin-heading p,
+.admin-dashboard[data-theme="dark"] .admin-tools-heading p,
+.admin-dashboard[data-theme="dark"] .admin-tool-muted,
+.admin-dashboard[data-theme="dark"] .admin-overview-card p,
+.admin-dashboard[data-theme="dark"] .admin-section-heading p,
+.admin-dashboard[data-theme="dark"] .admin-stats article > div > span,
+.admin-dashboard[data-theme="dark"] .admin-course-copy > span,
+.admin-dashboard[data-theme="dark"] .admin-course-copy small,
+.admin-dashboard[data-theme="dark"] .admin-category-list small,
+.admin-dashboard[data-theme="dark"] .admin-report-stats span,
+.admin-dashboard[data-theme="dark"] .admin-capability-note p,
+.admin-dashboard[data-theme="dark"] .admin-empty,
+.admin-dashboard[data-theme="dark"] .admin-footer,
+.admin-dashboard[data-theme="dark"] .admin-draft-hint { color: var(--ad-muted); }
+.admin-dashboard[data-theme="dark"] .admin-tool-form > label,
+.admin-dashboard[data-theme="dark"] .admin-inline-form > label,
+.admin-dashboard[data-theme="dark"] .admin-course-select,
+.admin-dashboard[data-theme="dark"] .admin-module-card > label,
+.admin-dashboard[data-theme="dark"] .admin-chapter-fields > label,
+.admin-dashboard[data-theme="dark"] .admin-editor form > label,
+.admin-dashboard[data-theme="dark"] .admin-form-row > label,
+.admin-dashboard[data-theme="dark"] .admin-chapter-card legend,
+.admin-dashboard[data-theme="dark"] .admin-image-fieldset legend,
+.admin-dashboard[data-theme="dark"] .admin-certificate-rules > label:not(.admin-checkbox) { color: #d4d4d4; }
+.admin-dashboard[data-theme="dark"] .admin-eyebrow,
+.admin-dashboard[data-theme="dark"] .admin-overview-card > button,
+.admin-dashboard[data-theme="dark"] .admin-overview-card > a,
+.admin-dashboard[data-theme="dark"] .admin-quick-access a svg,
+.admin-dashboard[data-theme="dark"] .admin-report-stats strong,
+.admin-dashboard[data-theme="dark"] .admin-report-list strong,
+.admin-dashboard[data-theme="dark"] .admin-module-number,
+.admin-dashboard[data-theme="dark"] .admin-empty svg { color: var(--ad-green-deep); }
+.admin-dashboard[data-theme="dark"] .admin-stat-icon,
+.admin-dashboard[data-theme="dark"] .admin-stat-icon.is-published { color: var(--ad-green-deep); background: var(--ad-green-soft); }
+.admin-dashboard[data-theme="dark"] .admin-stat-icon.is-draft { color: #f0b84a; background: rgb(240 184 74 / 0.14); }
+.admin-dashboard[data-theme="dark"] .admin-stat-icon.is-modules { color: #a3a3a3; background: rgb(255 255 255 / 0.07); }
+
+/* Boutons et pastilles */
+.admin-dashboard[data-theme="dark"] .admin-create-button,
+.admin-dashboard[data-theme="dark"] .admin-save-button { color: #0a0a0a; }
+.admin-dashboard[data-theme="dark"] .admin-icon-button:hover,
+.admin-dashboard[data-theme="dark"] .admin-popover a:hover { background: rgb(255 255 255 / 0.07); }
+.admin-dashboard[data-theme="dark"] .admin-notif-dot { border-color: var(--ad-card); }
+.admin-dashboard[data-theme="dark"] .admin-avatar { background: #f2f2f2; color: #0a0a0a; }
+.admin-dashboard[data-theme="dark"] .adm-badge.is-draft { background: rgb(255 255 255 / 0.09); color: #d4d4d4; }
+.admin-dashboard[data-theme="dark"] .adm-alert,
+.admin-dashboard[data-theme="dark"] .admin-demo-notice { background: rgb(240 184 74 / 0.1); border-color: rgb(240 184 74 / 0.3); color: #f0c878; }
+.admin-dashboard[data-theme="dark"] .adm-stat-change.is-down { color: #ff7a70; }
+.admin-dashboard[data-theme="dark"] .admin-publish-status.is-draft { color: #f0b84a; background: rgb(240 184 74 / 0.14); }
+.admin-dashboard[data-theme="dark"] .admin-publish-status.is-published,
+.admin-dashboard[data-theme="dark"] .admin-feedback.is-success { color: var(--ad-green-deep); background: var(--ad-green-soft); }
+.admin-dashboard[data-theme="dark"] .admin-feedback.is-error { color: #ff7a70; background: rgb(255 122 112 / 0.12); }
+.admin-dashboard[data-theme="dark"] .admin-danger-button { color: #ff7a70; border-color: rgb(255 122 112 / 0.35); }
+.admin-dashboard[data-theme="dark"] .admin-danger-button:hover,
+.admin-dashboard[data-theme="dark"] .admin-course-actions button:last-child:hover { background: rgb(255 122 112 / 0.12); color: #ff7a70; }
+.admin-dashboard[data-theme="dark"] .admin-course-actions button { color: #a3a3a3; }
+.admin-dashboard[data-theme="dark"] .admin-course-actions button:hover,
+.admin-dashboard[data-theme="dark"] .admin-editor-heading > button:hover { background: var(--ad-green-soft); color: var(--ad-green-deep); }
+
+/* Listes, tableaux et séparateurs */
+.admin-dashboard[data-theme="dark"] .adm-activity li,
+.admin-dashboard[data-theme="dark"] .adm-list li,
+.admin-dashboard[data-theme="dark"] .adm-table td { border-bottom-color: var(--ad-border); }
+.admin-dashboard[data-theme="dark"] .adm-activity-icon { background: rgb(255 255 255 / 0.07); color: var(--ad-ink); }
+.admin-dashboard[data-theme="dark"] .admin-image-tabs { border-bottom-color: var(--ad-border); }
+.admin-dashboard[data-theme="dark"] .admin-image-tab { color: #a3a3a3; }
+.admin-dashboard[data-theme="dark"] .admin-image-preview img { border-color: var(--ad-border); background: var(--ad-surface); }
+.admin-dashboard[data-theme="dark"] .admin-sidebar-overlay { background: rgb(0 0 0 / 0.6); }
+
+/* Graphique Recharts */
+.admin-dashboard[data-theme="dark"] .recharts-cartesian-grid line { stroke: var(--ad-border); }
+.admin-dashboard[data-theme="dark"] .recharts-text,
+.admin-dashboard[data-theme="dark"] .recharts-legend-item-text { fill: var(--ad-muted) !important; color: var(--ad-muted) !important; }
+.admin-dashboard[data-theme="dark"] .recharts-default-tooltip { background: var(--ad-card) !important; border-color: var(--ad-border) !important; }
+.admin-dashboard[data-theme="dark"] .recharts-tooltip-label,
+.admin-dashboard[data-theme="dark"] .recharts-tooltip-item { color: var(--ad-ink) !important; }
+.admin-dashboard[data-theme="dark"] .recharts-area-curve[stroke="#0a0a0a"] { stroke: #f2f2f2; }
+.admin-dashboard[data-theme="dark"] .recharts-area-area[fill="#0a0a0a"] { fill: #f2f2f2; }

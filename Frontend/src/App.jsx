@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Header from "./components/Header.jsx";
+import PageLoader from "./components/PageLoader.jsx";
 import Footer from "./components/Footer.jsx";
 import BackToTop from "./components/BackToTop.jsx";
 import Home from "./pages/Home/Home.jsx";
+import Categories from "./pages/Categories/Categories.jsx";
+import Contact from "./pages/Contact/Contact.jsx";
 import Auth from "./pages/Auth/Auth.jsx";
 import Formations from "./pages/Formations/Formations.jsx";
 import FormationDetail from "./pages/FormationDetail/FormationDetail.jsx";
@@ -26,15 +29,20 @@ export default function App() {
   const location = useLocation();
   const { user, isLoading, isAuthenticated } = useAuth();
   const { pathname } = location;
-  const [isRefreshing, setIsRefreshing] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(pathname === "/");
   const hideHeader = pathname.startsWith("/dashboard") || pathname.startsWith("/admin") || pathname.startsWith("/course/");
   const hideFooter = pathname.startsWith("/dashboard") || pathname.startsWith("/admin") || pathname.startsWith("/course/");
 
   useEffect(() => {
+    // Le préchargeur n'apparaît que sur la page d'accueil.
+    if (pathname !== "/") {
+      setIsRefreshing(false);
+      return undefined;
+    }
     setIsRefreshing(true);
-    const timeoutId = window.setTimeout(() => setIsRefreshing(false), 850);
+    const timeoutId = window.setTimeout(() => setIsRefreshing(false), 2000);
     return () => window.clearTimeout(timeoutId);
-  }, [location.key]);
+  }, [pathname]);
 
   useEffect(() => {
     const section = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
@@ -87,11 +95,7 @@ export default function App() {
 
   if (isLoading) {
     return (
-      <div className="page-refresh-loader" role="status" aria-label="Chargement de la page">
-        <span className="page-refresh-loader-ring">
-          <span className="page-refresh-loader-icon" aria-hidden="true" />
-        </span>
-      </div>
+      <PageLoader />
     );
   }
 
@@ -104,6 +108,8 @@ export default function App() {
           <Route path="/inscription" element={<Auth mode="register" />} />
           <Route path="/connexion" element={<Auth mode="login" />} />
           <Route path="/formations" element={<Formations />} />
+          <Route path="/categories" element={<Categories />} />
+          <Route path="/contact" element={<Contact />} />
           <Route path="/formations/:id" element={<ProtectedRoute roles={["STUDENT"]}><FormationDetail /></ProtectedRoute>} />
           <Route path="/course/:id" element={<ProtectedRoute roles={["STUDENT", "ADMIN"]}><CoursePlayer /></ProtectedRoute>} />
           <Route path="/formations/:id/cours/:chapterId" element={<ProtectedRoute roles={["STUDENT"]}><Course /></ProtectedRoute>} />
@@ -208,11 +214,7 @@ export default function App() {
       {!hideFooter && <Footer />}
       {!hideHeader && <BackToTop />}
       {isRefreshing && (
-        <div className="page-refresh-loader" role="status" aria-label="Chargement de la page">
-          <span className="page-refresh-loader-ring">
-            <span className="page-refresh-loader-icon" aria-hidden="true" />
-          </span>
-        </div>
+        <PageLoader />
       )}
     </div>
   );

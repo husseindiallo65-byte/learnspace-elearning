@@ -17,7 +17,7 @@ const defaultTemplates = [
     isDefault: true,
     format: "landscape",
     background: "#ffffff",
-    accent: "#48bd7b",
+    accent: "#00f08b",
     frame: "minimal",
     elements: [
       { id: "kicker", type: "text", content: "{{institution_name}} · CERTIFICAT DE RÉUSSITE", x: 9, y: 12, w: 82, h: 6, size: 2, color: "#597065", align: "center", weight: 700, font: "Arial" },
@@ -73,20 +73,20 @@ const defaultTemplates = [
   },
   {
     id: "green-modern",
-    name: "LearnSpace vert & blanc",
+    name: "Zion Académie vert & blanc",
     category: "Professionnel",
-    description: "Un style LearnSpace lumineux avec un large bandeau vert et un sceau décoratif.",
+    description: "Un style Zion Académie lumineux avec un large bandeau vert et un sceau décoratif.",
     published: true,
     isDefault: false,
     format: "landscape",
     background: "#f7fff9",
-    accent: "#16834a",
+    accent: "#007a42",
     frame: "green",
     elements: [
-      { id: "kicker", type: "text", content: "{{institution_name}}", x: 10, y: 10, w: 80, h: 6, size: 2, color: "#176b3f", align: "center", weight: 800, font: "Arial" },
+      { id: "kicker", type: "text", content: "{{institution_name}}", x: 10, y: 10, w: 80, h: 6, size: 2, color: "#007a42", align: "center", weight: 800, font: "Arial" },
       { id: "title", type: "text", content: "CERTIFICAT DE FORMATION", x: 10, y: 23, w: 80, h: 11, size: 4, color: "#103a27", align: "center", weight: 800, font: "Arial" },
       { id: "intro", type: "text", content: "Décerné avec fierté à", x: 10, y: 40, w: 80, h: 6, size: 2, color: "#648071", align: "center", weight: 400, font: "Arial" },
-      { id: "student", type: "text", content: "{{student_name}}", x: 12, y: 49, w: 76, h: 12, size: 4.2, color: "#176b3f", align: "center", weight: 800, font: "Arial" },
+      { id: "student", type: "text", content: "{{student_name}}", x: 12, y: 49, w: 76, h: 12, size: 4.2, color: "#007a42", align: "center", weight: 800, font: "Arial" },
       { id: "course", type: "text", content: "pour avoir réussi la formation\n{{course_name}}", x: 10, y: 66, w: 80, h: 12, size: 2.3, color: "#3d5a49", align: "center", weight: 400, font: "Arial" },
       { id: "date", type: "text", content: "{{completion_date}} · {{certificate_id}}", x: 8, y: 85, w: 84, h: 5, size: 1.7, color: "#688072", align: "center", weight: 400, font: "Arial" },
       { id: "issuer", type: "text", content: "{{signature_name}}\n{{signature_title}}", x: 68, y: 74, w: 23, h: 10, size: 1.8, color: "#315940", align: "center", weight: 600, font: "Georgia" },
@@ -201,7 +201,7 @@ export async function issueCertificateApi(courseId, email, course, eligibility) 
 
   const existing = readIssuedCertificates().find((item) => item.courseId === courseId && item.ownerEmail === ownerEmail);
   if (existing?.status === "valid") return existing;
-  if (existing?.status === "revoked") throw new Error("Un certificat pour cette formation a été révoqué. Contacte l'équipe LearnSpace.");
+  if (existing?.status === "revoked") throw new Error("Un certificat pour cette formation a été révoqué. Contacte l'équipe Zion Académie.");
 
   const activeTemplate = getActiveCertificateTemplate();
   const id = `LS-${new Date().getFullYear()}-${globalThis.crypto?.randomUUID?.().slice(0, 8).toUpperCase() || Math.random().toString(36).slice(2, 10).toUpperCase()}`;

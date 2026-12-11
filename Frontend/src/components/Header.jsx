@@ -31,8 +31,8 @@ export default function Header() {
         <nav className={`main-nav ${open ? "is-open" : ""}`} aria-label="Navigation principale">
           <NavLink to="/" end onClick={close}>Accueil</NavLink>
           <NavLink to="/formations" onClick={close}>Formations</NavLink>
-          <Link to="/#categories" onClick={close}>Catégories</Link>
-          <Link to="/#contact" onClick={close}>Contact</Link>
+          <NavLink to="/categories" onClick={close}>Catégories</NavLink>
+          <NavLink to="/contact" onClick={close}>Contact</NavLink>
           {isAuthenticated && (
             <button className="mobile-auth-action" type="button" onClick={handleLogout}>Se déconnecter</button>
           )}

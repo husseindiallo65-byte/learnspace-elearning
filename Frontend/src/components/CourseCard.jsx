@@ -17,9 +17,12 @@ export default function CourseCard({ course, image }) {
       Promise.all([
         getFavoritesApi().catch(() => []),
         getEnrollmentsApi().catch(() => [])
-      ]).then(([favs, enrollments]) => {
-        setFavorites(favs || []);
-        setFavorite((favs || []).includes(course.id));
+      ]).then(([favsData, enrollmentsData]) => {
+        // L'API renvoie { favorites: [...] } et { enrollments: [...] }.
+        const favs = Array.isArray(favsData) ? favsData : favsData?.favorites || [];
+        const enrollments = Array.isArray(enrollmentsData) ? enrollmentsData : enrollmentsData?.enrollments || [];
+        setFavorites(favs);
+        setFavorite(favs.includes(course.id));
 
         // Calculate progress from enrollment
         const enrollment = enrollments.find(e => e.course_id === course.id);

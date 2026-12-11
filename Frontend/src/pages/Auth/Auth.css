@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #ddefe1;
+  background: #d4fbe9;
   font-family: Arial, Helvetica, sans-serif;
   color: #171717;
 }
@@ -49,7 +49,7 @@
 }
 
 .auth-heading .eyebrow {
-  color: #2f7a42;
+  color: #007a42;
 }
 
 .auth-heading h1 {
@@ -106,8 +106,8 @@
 
 .auth-field > input:focus,
 .auth-password-wrap input:focus {
-  border-color: #66b878;
-  box-shadow: 0 0 0 3px #66b87826;
+  border-color: #00f08b;
+  box-shadow: 0 0 0 3px #00f08b26;
 }
 
 .auth-password-wrap {
@@ -136,8 +136,8 @@
 }
 
 .auth-eye:hover {
-  background: #66b8781a;
-  color: #2f7a42;
+  background: #00f08b1a;
+  color: #007a42;
 }
 
 .auth-eye svg {
@@ -165,9 +165,9 @@
 .auth-submit {
   min-height: 45px;
   margin-top: -4px;
-  border: 1px solid #66b878;
+  border: 1px solid #00f08b;
   border-radius: 25px;
-  background: #66b878;
+  background: #00f08b;
   color: #1a1a1a;
   font-size: 12px;
   font-weight: 700;
@@ -176,7 +176,7 @@
 }
 
 .auth-submit:hover {
-  background: #66b878;
+  background: #00f08b;
   transform: translateY(-1px);
 }
 
@@ -188,9 +188,9 @@
 .auth-admin-demo {
   min-height: 42px;
   margin-top: 12px;
-  border: 1px solid #66b878;
+  border: 1px solid #00f08b;
   border-radius: 24px;
-  color: #2f7a42;
+  color: #007a42;
   background: transparent;
   font: inherit;
   font-size: 11px;
@@ -201,7 +201,7 @@
 
 .auth-admin-demo:hover {
   color: #1a1a1a;
-  background: #66b878;
+  background: #00f08b;
 }
 
 .auth-error {
@@ -222,7 +222,7 @@
 }
 
 .auth-switch a {
-  color: #2f7a42;
+  color: #007a42;
   font-weight: 700;
 }
 
@@ -275,7 +275,7 @@
 }
 
 .auth-image-overlay > span {
-  color: #2f7a42;
+  color: #007a42;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 2px;

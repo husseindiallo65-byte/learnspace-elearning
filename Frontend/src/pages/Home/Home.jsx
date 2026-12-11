@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { animate, motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -18,6 +18,7 @@ import {
   Layers,
   Mail,
   Megaphone,
+  MonitorPlay,
   Palette,
   Send,
   Sprout,
@@ -38,6 +39,7 @@ import heroVideo from "../../assets/5388945_Coll_wavebreak_Class_1280x720.mp4";
 import courseReact from "../../assets/course-react.webp";
 import courseDesign from "../../assets/course-design.webp";
 import courseMarketing from "../../assets/course-marketing.webp";
+import entrepreneuriatImg from "../../assets/Entrepreneuriat & Business.jpg";
 import courseOffice from "../../assets/course-office.webp";
 import "./landing.css";
 
@@ -56,6 +58,7 @@ const courseImages = {
   "Design graphique": courseDesign,
   "Marketing digital": courseMarketing,
   Bureautique: courseOffice,
+  "Entrepreneuriat & Business": entrepreneuriatImg,
 };
 
 const method = [
@@ -109,7 +112,7 @@ const REVEAL_FROM = {
 };
 
 /** Apparition au défilement : l'élément s'anime à chaque fois qu'il entre dans l'écran. */
-function Reveal({ as = "div", variant = "up", delay = 0, duration = 0.85, className, children, ...rest }) {
+export function Reveal({ as = "div", variant = "up", delay = 0, duration = 0.85, className, children, ...rest }) {
   const reduceMotion = useReducedMotion();
   if (reduceMotion) {
     const Plain = as;
@@ -130,14 +133,31 @@ function Reveal({ as = "div", variant = "up", delay = 0, duration = 0.85, classN
   );
 }
 
-function SectionHead({ number, title, children, action }) {
+/** Chiffre qui défile jusqu'à sa valeur quand il entre dans l'écran. */
+function CountUp({ value, suffix = "" }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { margin: "0px 0px -10% 0px" });
+  const reduceMotion = useReducedMotion();
+  const [display, setDisplay] = useState(reduceMotion ? value : 0);
+
+  useEffect(() => {
+    if (reduceMotion) { setDisplay(value); return undefined; }
+    if (!inView) { setDisplay(0); return undefined; }
+    const controls = animate(0, value, { duration: 1.4, ease: [0.16, 1, 0.3, 1], onUpdate: (latest) => setDisplay(Math.round(latest)) });
+    return () => controls.stop();
+  }, [inView, value, reduceMotion]);
+
+  return <span ref={ref}>{display}{suffix}</span>;
+}
+
+export function SectionHead({ number, title, titleClassName = "", descriptionClassName = "text-muted-foreground", children, action }) {
   return (
     <div className="relative flex flex-col gap-6 pt-6 md:flex-row md:items-end md:justify-between">
       <Reveal variant="line" duration={1.1} className="absolute inset-x-0 top-0 h-px origin-left bg-ink" aria-hidden="true" />
       <div className="max-w-2xl">
         <Reveal as="p" delay={0.05} className="mb-3 font-display text-sm font-bold text-primary-deep">{number}</Reveal>
-        <Reveal as="h2" delay={0.12} className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{title}</Reveal>
-        {children && <Reveal as="p" delay={0.2} className="mt-3 text-base leading-relaxed text-muted-foreground">{children}</Reveal>}
+        <Reveal as="h2" delay={0.12} className={`font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl ${titleClassName}`}>{title}</Reveal>
+        {children && <Reveal as="p" delay={0.2} className={`mt-3 text-base leading-relaxed ${descriptionClassName}`}>{children}</Reveal>}
       </div>
       {action && <Reveal variant="right" delay={0.25}>{action}</Reveal>}
     </div>
@@ -225,7 +245,7 @@ export default function Home() {
               </Reveal>
               <Reveal as="h1" delay={0.2} className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
                 Développe tes compétences,{" "}
-                <span className="bg-primary px-1.5 text-ink [box-decoration-break:clone]">construis ton avenir.</span>
+                <span className="bg-[linear-gradient(var(--color-primary),var(--color-primary))] bg-[length:100%_74%] bg-[position:0_62%] bg-no-repeat px-1 text-ink [box-decoration-break:clone]">construis ton avenir.</span>
               </Reveal>
               <Reveal as="p" delay={0.32} className="mt-6 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
                 Des formations pratiques, des formateurs passionnés et un suivi de progression pour avancer vers tes objectifs professionnels.
@@ -258,26 +278,34 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-5 pt-10 sm:px-8">
-          <dl className="grid grid-cols-1 divide-y divide-border border-y border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <Reveal delay={0} className="py-5 sm:px-6 sm:first:pl-0">
-              <dt className="text-sm text-muted-foreground">Formations disponibles</dt>
-              <dd className="font-display text-3xl font-extrabold">{courses.length}</dd>
-            </Reveal>
-            <Reveal delay={0.12} className="py-5 sm:px-6">
-              <dt className="text-sm text-muted-foreground">Catégories</dt>
-              <dd className="font-display text-3xl font-extrabold">{categories.length}</dd>
-            </Reveal>
-            <Reveal delay={0.24} className="py-5 sm:px-6">
-              <dt className="text-sm text-muted-foreground">Format</dt>
-              <dd className="font-display text-3xl font-extrabold">100 % en ligne</dd>
-            </Reveal>
-          </dl>
+        {/* Chiffres clés : carte qui chevauche légèrement l'en-tête */}
+        <section className="relative z-10 mx-auto -mt-12 w-full max-w-6xl px-5 sm:-mt-14 sm:px-8" aria-label="La plateforme en chiffres">
+          <Reveal variant="up" duration={0.9}>
+            <dl className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-background shadow-[0_24px_60px_-28px_rgba(10,10,10,0.35)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              {[
+                { icon: BookOpen, label: "Formations disponibles", value: courses.length, hint: "Des cours pour tous les niveaux" },
+                { icon: Layers, label: "Catégories", value: categories.length, hint: "Des domaines pour progresser" },
+                { icon: MonitorPlay, label: "En ligne", value: 100, suffix: " %", hint: "Apprends à ton rythme, partout" },
+              ].map((stat, index) => (
+                <Reveal key={stat.label} delay={0.1 + index * 0.1} className="group relative flex items-center gap-4 p-6 transition-colors hover:bg-secondary sm:p-7">
+                  <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-primary text-ink transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
+                    <stat.icon className="size-6" aria-hidden="true" />
+                  </span>
+                  <div className="flex min-w-0 flex-col">
+                    <dd className="order-1 font-display text-4xl font-extrabold leading-none tracking-tight"><CountUp value={stat.value} suffix={stat.suffix} /></dd>
+                    <dt className="order-2 mt-1.5 text-sm font-semibold">{stat.label}</dt>
+                    <dd className="order-3 mt-0.5 text-xs text-muted-foreground">{stat.hint}</dd>
+                  </div>
+                  <span className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-500 group-hover:scale-x-100" aria-hidden="true" />
+                </Reveal>
+              ))}
+            </dl>
+          </Reveal>
         </section>
 
         {/* 01 Catégories */}
         <section id="categories" className="mx-auto w-full max-w-6xl scroll-mt-16 px-5 py-14 sm:px-8 md:py-20">
-          <SectionHead number="01" title="Choisis ton domaine.">
+          <SectionHead number="01" title="Choisis ton domaine." titleClassName="text-primary" descriptionClassName="text-ink">
             Sept domaines pour développer de nouvelles compétences. Survole ou fais défiler la galerie, puis clique sur la carte centrale.
           </SectionHead>
           <Reveal variant="scale" className="mt-10">
@@ -295,6 +323,8 @@ export default function Home() {
             <SectionHead
               number="02"
               title="Formations populaires."
+              titleClassName="text-primary"
+              descriptionClassName="text-ink"
               action={
                 <Button asChild variant="outline" className="self-start md:self-auto">
                   <Link to="/formations">Toutes les formations <ArrowRight /></Link>
@@ -309,7 +339,7 @@ export default function Home() {
                 label="Formations populaires"
                 items={galleryItems}
                 action={(item) => (
-                  <Link to={item.href} className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+                  <Link to={item.href} className="inline-flex items-center gap-2 text-sm font-semibold text-primary-deep hover:underline">
                     Voir la formation <ArrowRight className="size-4" aria-hidden="true" />
                   </Link>
                 )}
@@ -336,15 +366,15 @@ export default function Home() {
             <div className="lg:col-span-5">
               <Reveal variant="left" className="lg:sticky lg:top-28">
                 <p className="mb-3 font-display text-sm font-bold text-primary-deep">03</p>
-                <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">Apprends autrement.</h2>
-                <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
+                <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">Apprends <span className="text-primary">autrement.</span></h2>
+                <p className="mt-4 max-w-md text-base leading-relaxed text-ink">
                   Tout ce qu’il te faut pour progresser à ton rythme, sans pression et avec des repères clairs à chaque étape.
                 </p>
 
                 <ul className="mt-8 grid gap-3 border-t border-border pt-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                   {included.map((label) => (
                     <li key={label} className="flex items-center gap-3 text-sm font-medium">
-                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-primary-deep">
+                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-ink">
                         <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
                       </span>
                       {label}
@@ -365,12 +395,12 @@ export default function Home() {
                 const Icon = item.icon;
                 return (
                   <Reveal as="li" variant="right" key={item.title} className="relative sm:pl-20">
-                    <span className="absolute left-0 top-8 hidden size-[3.3rem] place-items-center rounded-full bg-ink font-display text-sm font-bold text-white ring-8 ring-background sm:grid">
+                    <span className="absolute left-0 top-8 hidden size-[3.3rem] place-items-center rounded-full bg-primary font-display text-sm font-bold text-ink ring-8 ring-background sm:grid">
                       0{index + 1}
                     </span>
                     <div className="group mb-5 rounded-lg border border-border bg-background p-6 transition-colors hover:border-ink sm:p-8">
                       <div className="flex items-start justify-between gap-4">
-                        <span className="grid size-12 place-items-center rounded-md bg-primary-soft text-ink">
+                        <span className="grid size-12 place-items-center rounded-md bg-primary text-ink">
                           <Icon className="size-6" aria-hidden="true" />
                         </span>
                         <span className="font-display text-sm font-bold text-muted-foreground sm:hidden">0{index + 1}</span>
@@ -406,8 +436,8 @@ export default function Home() {
             <Reveal variant="left" className="flex flex-col justify-between gap-10 bg-secondary p-6 sm:p-10 lg:col-span-5">
               <div>
                 <p className="mb-3 font-display text-sm font-bold text-primary-deep">04</p>
-                <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Une question ?<br />Écrivons-nous.</h2>
-                <p className="mt-4 max-w-sm text-base leading-relaxed text-muted-foreground">
+                <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Une question ?<br /><span className="text-primary">Écrivons-nous.</span></h2>
+                <p className="mt-4 max-w-sm text-base leading-relaxed text-ink">
                   Une question sur une formation, ton espace ou ton certificat ? Envoie-nous un message.
                 </p>
               </div>

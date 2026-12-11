@@ -24,7 +24,7 @@ export default function CertificateCanvas({
       className={`certificate-canvas frame-${template.frame || "minimal"} ${preview ? "is-preview" : ""}`}
       style={{
         aspectRatio,
-        "--certificate-accent": template.accent || "#66B878",
+        "--certificate-accent": template.accent || "#00f08b",
         backgroundColor: template.background || "#fff",
         backgroundImage: template.backgroundImage
           ? `url("${template.backgroundImage}")`

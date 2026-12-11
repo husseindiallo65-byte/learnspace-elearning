@@ -160,7 +160,7 @@ export function FlipGallery({ items, interval = 5, duration = 0.9, label = "Gale
               <div className="relative grid size-11 place-items-center">
                 <svg viewBox="0 0 36 36" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
                   <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.5" />
-                  <circle ref={ring} cx="18" cy="18" r="15" fill="none" stroke="#66b878" strokeWidth="2" strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={RING} />
+                  <circle ref={ring} cx="18" cy="18" r="15" fill="none" stroke="#00f08b" strokeWidth="2" strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={RING} />
                 </svg>
                 <span className="text-xs tabular-nums" aria-hidden="true">{pad(active + 1)}</span>
               </div>

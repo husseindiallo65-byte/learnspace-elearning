@@ -19,7 +19,7 @@ async function seedDatabase() {
     // 1. Insert Users
     const adminRes = await query(
       `INSERT INTO users (name, email, password, role, bio) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-      ['Admin LearnSpace', 'admin@learnspace.com', hashedPassword, 'admin', 'Administrateur principal de la plateforme']
+      ['Admin Zion Académie', 'admin@learnspace.com', hashedPassword, 'admin', 'Administrateur principal de la plateforme']
     );
     const adminId = adminRes.rows[0].id;
 

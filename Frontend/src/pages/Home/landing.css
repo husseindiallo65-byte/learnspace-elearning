@@ -8,6 +8,8 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) important source(none);
 @source "./Home.jsx";
+@source "../Categories/Categories.jsx";
+@source "../Contact/Contact.jsx";
 @source "../../components/ui";
 @source "../Dashboard/student";
 
@@ -21,10 +23,10 @@
   --color-card-foreground: #0a0a0a;
   --color-popover: #ffffff;
   --color-popover-foreground: #0a0a0a;
-  --color-primary: #66b878;
+  --color-primary: #00f08b;
   --color-primary-foreground: #0a0a0a;
-  --color-primary-soft: #ddefe1;
-  --color-primary-deep: #2f7a42;
+  --color-primary-soft: #d4fbe9;
+  --color-primary-deep: #007a42;
   --color-secondary: #f5f5f5;
   --color-secondary-foreground: #0a0a0a;
   --color-muted: #f5f5f5;
@@ -33,7 +35,7 @@
   --color-accent-foreground: #0a0a0a;
   --color-border: #e0e0e0;
   --color-input: #b8b8b8;
-  --color-ring: #66b878;
+  --color-ring: #00f08b;
   --color-ink: #0a0a0a;
 
   --radius-sm: 4px;
@@ -54,7 +56,5 @@
 .landing-root :is(ul, ol) { padding: 0; list-style: none; }
 .landing-root :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
 .landing-logo {
-  background-color: var(--color-primary);
-  -webkit-mask: url("../../assets/learnspace-logo.png") center / contain no-repeat;
-  mask: url("../../assets/learnspace-logo.png") center / contain no-repeat;
+  background: url("../../assets/logo.png") center / contain no-repeat;
 }

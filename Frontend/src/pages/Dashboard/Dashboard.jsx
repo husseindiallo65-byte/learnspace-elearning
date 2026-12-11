@@ -15,6 +15,7 @@ import courseDesignImg from "../../assets/course-design.webp";
 import courseMarketingImg from "../../assets/course-marketing.webp";
 import courseOfficeImg from "../../assets/course-office.webp";
 import heroBgImg from "../../assets/hero-bg.jpg";
+import logoImg from "../../assets/logo.png";
 import "./Dashboard.css";
 import instagramIcon from "../../assets/social/instagram.png";
 import youtubeIcon from "../../assets/social/youtube.png";
@@ -449,7 +450,7 @@ export default function Dashboard() {
     const name = formData.get("name");
     const email = formData.get("email");
     const message = formData.get("message");
-    const subject = `Message LearnSpace de ${name}`;
+    const subject = `Message Zion Académie de ${name}`;
     const body = `Nom : ${name}\nE-mail : ${email}\n\nMessage :\n${message}`;
 
     setDashboardContactNotice("Ton application de messagerie va s'ouvrir pour préparer le message.");
@@ -465,7 +466,7 @@ export default function Dashboard() {
 
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
         <a href="#home" className="pte-logo">
-          <span className="logo-symbol"><GraduationCap size={30} /></span>
+          <span className="logo-symbol"><img src={logoImg} alt="" /></span>
           <span>Learn<span className="logo-light">Space</span></span>
         </a>
 
@@ -593,7 +594,7 @@ export default function Dashboard() {
         {activeMenu === "VIP" ? (
           <section className="dashboard-vip-section">
             <header className="dashboard-vip-header">
-              <span className="dashboard-vip-eyebrow"><Star size={16} /> LEARNSPACE VIP</span>
+              <span className="dashboard-vip-eyebrow"><Star size={16} /> ZION ACADÉMIE VIP</span>
               <h1>Apprends avec encore plus d'ambition</h1>
               <p>Découvre les avantages envisagés pour accompagner ta progression et tirer le meilleur de tes formations.</p>
             </header>
@@ -626,7 +627,7 @@ export default function Dashboard() {
               </div>
               <div className="dashboard-vip-availability">
                 <span><CheckCircle2 size={17} /></span>
-                <p>L'abonnement VIP et le paiement en ligne ne sont pas encore activés sur cette version de LearnSpace.</p>
+                <p>L'abonnement VIP et le paiement en ligne ne sont pas encore activés sur cette version de Zion Académie.</p>
               </div>
               <button className="dashboard-vip-contact" type="button" onClick={() => setActiveMenu("Contact")}>
                 Contacter l'équipe pour en savoir plus <ArrowRight size={16} />
@@ -634,7 +635,7 @@ export default function Dashboard() {
             </div>
 
             <footer className="dashboard-footer">
-              <span>LearnSpace © 2026</span>
+              <span>Zion Académie © 2026</span>
               <span>Apprendre aujourd'hui. Réussir demain.</span>
             </footer>
           </section>
@@ -743,7 +744,7 @@ export default function Dashboard() {
             </div>
 
             <footer className="dashboard-footer">
-              <span>LearnSpace © 2026</span>
+              <span>Zion Académie © 2026</span>
               <span>Apprendre aujourd'hui. Réussir demain.</span>
             </footer>
           </section>
@@ -752,7 +753,7 @@ export default function Dashboard() {
         ) : activeMenu === "Contact" ? (
           <section className="dashboard-contact-section">
             <header className="dashboard-contact-header">
-              <span className="dashboard-contact-eyebrow"><Mail size={16} /> CONTACT LEARNSPACE</span>
+              <span className="dashboard-contact-eyebrow"><Mail size={16} /> CONTACT ZION ACADÉMIE</span>
               <h1>Comment pouvons-nous t’aider ?</h1>
               <p>Envoie-nous ta question. Ton application de messagerie préparera un courriel à notre équipe.</p>
             </header>
@@ -796,7 +797,7 @@ export default function Dashboard() {
             {courses[0] && <Quiz course={courses[0]} />}
 
             <footer className="dashboard-footer">
-              <span>LearnSpace © 2026</span>
+              <span>Zion Académie © 2026</span>
               <span>Apprendre aujourd'hui. Réussir demain.</span>
             </footer>
           </section>
@@ -923,7 +924,7 @@ export default function Dashboard() {
             </div>
 
             <footer className="dashboard-footer">
-              <span>LearnSpace © 2026</span>
+              <span>Zion Académie © 2026</span>
               <span>Apprendre aujourd'hui. Réussir demain.</span>
             </footer>
           </section>
@@ -1006,7 +1007,7 @@ export default function Dashboard() {
             </div>
 
             <footer className="dashboard-footer">
-              <span>LearnSpace © 2026</span>
+              <span>Zion Académie © 2026</span>
               <span>Apprendre aujourd'hui. Réussir demain.</span>
             </footer>
           </section>
@@ -1398,7 +1399,7 @@ export default function Dashboard() {
             </div>
 
             <footer className="dashboard-footer">
-              <span>LearnSpace © 2026</span>
+              <span>Zion Académie © 2026</span>
               <span>Apprendre aujourd'hui. Réussir demain.</span>
             </footer>
           </section>
@@ -1477,7 +1478,7 @@ export default function Dashboard() {
                   <LogOut size={22} />
                   <h2>Session</h2>
                 </div>
-                <p className="settings-danger-text">Se déconnecter de ton compte LearnSpace</p>
+                <p className="settings-danger-text">Se déconnecter de ton compte Zion Académie</p>
                 <button className="settings-logout-btn" onClick={() => { logout(); navigate("/connexion"); }}>
                   Se déconnecter
                 </button>
@@ -1485,7 +1486,7 @@ export default function Dashboard() {
             </div>
 
             <footer className="dashboard-footer">
-              <span>LearnSpace © 2026</span>
+              <span>Zion Académie © 2026</span>
               <span>Apprendre aujourd'hui. Réussir demain.</span>
             </footer>
           </section>
@@ -1496,7 +1497,7 @@ export default function Dashboard() {
           <div className="hero-shade" />
           <button className="banner-arrow banner-prev" onClick={previousBanner} aria-label="Bannière précédente"><ChevronLeft size={25} /></button>
           <div className="hero-card">
-            <span className="hero-label">BIENVENUE SUR LEARNSPACE</span>
+            <span className="hero-label">BIENVENUE SUR ZION ACADÉMIE</span>
             <h1>{currentBanner.title}</h1>
             <p>{currentBanner.subtitle}</p>
               <button className="primary-button" onClick={() => navigate("/formations")}>{currentBanner.button} <ArrowRight size={15} /></button>
@@ -1580,7 +1581,7 @@ export default function Dashboard() {
           <div className="dashboard-socials-content">
             <div>
               <h2>Suivez-nous</h2>
-              <p>Restez connecté avec LearnSpace</p>
+              <p>Restez connecté avec Zion Académie</p>
             </div>
             <div className="dashboard-socials-links">
               <a href="https://www.instagram.com/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><img src={instagramIcon} alt="Instagram" /></a>
@@ -1592,7 +1593,7 @@ export default function Dashboard() {
         </section>
 
         <footer className="dashboard-footer">
-          <span>LearnSpace © 2026</span>
+          <span>Zion Académie © 2026</span>
           <span>Apprendre aujourd'hui. Réussir demain.</span>
         </footer>
         </>

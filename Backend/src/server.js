@@ -22,7 +22,7 @@ server.register(cors, {
 
 // Health check route
 server.get('/health', async (request, reply) => {
-  return { status: 'OK', message: 'LearnSpace Backend API is running successfully with Fastify, PostgreSQL & Redis' };
+  return { status: 'OK', message: 'Zion Académie Backend API is running successfully with Fastify, PostgreSQL & Redis' };
 });
 
 // Register API Routes

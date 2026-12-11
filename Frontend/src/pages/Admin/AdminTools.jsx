@@ -242,7 +242,7 @@ function AdminTools({ section, courses, onSaveCourses }) {
     modules: ["Modules et chapitres", "Organise les contenus de formation en modules et leçons pédagogiques."],
     quizzes: ["Quiz et évaluations", "Configure les questions, réponses et seuils des quiz."],
     certificates: ["Certificats", "Configure l'activation et le texte du certificat étudiant."],
-    settings: ["Paramètres du site", "Personnalise l'identité et les coordonnées de LearnSpace."],
+    settings: ["Paramètres du site", "Personnalise l'identité et les coordonnées de Zion Académie."],
     enrollments: ["Inscriptions", "Toutes les inscriptions des étudiants, avec leur progression."],
     reports: ["Statistiques et rapports", "Chiffres issus de la base de données."],
     notifications: ["Notifications", "État des fonctions de communication de la démo."],

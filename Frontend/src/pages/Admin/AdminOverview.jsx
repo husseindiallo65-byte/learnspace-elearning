@@ -198,7 +198,7 @@ export default function AdminOverview({ stats: serverStats, courses, users, enro
                   <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#5c5c5c" }} />
                   <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #e0e0e0", fontSize: 12 }} />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
-                  <Area type="monotone" dataKey="inscriptions" name="Inscriptions" stroke="#2f7a42" fill="#66b878" fillOpacity={0.25} strokeWidth={2} />
+                  <Area type="monotone" dataKey="inscriptions" name="Inscriptions" stroke="#007a42" fill="#00f08b" fillOpacity={0.25} strokeWidth={2} />
                   <Area type="monotone" dataKey="apprenants" name="Nouveaux étudiants" stroke="#0a0a0a" fill="#0a0a0a" fillOpacity={0.08} strokeWidth={2} />
                   <Area type="monotone" dataKey="formations" name="Formations créées" stroke="#9a9a9a" fill="#9a9a9a" fillOpacity={0.1} strokeWidth={2} />
                 </AreaChart>

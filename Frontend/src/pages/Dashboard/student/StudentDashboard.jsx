@@ -42,7 +42,7 @@ import {
   OverviewView,
   QuizView,
 } from "./views.jsx";
-import logoUrl from "../../../assets/learnspace-logo.png";
+import logoUrl from "../../../assets/logo.png";
 import "./student-dashboard.css";
 
 const SECTIONS = {
@@ -60,7 +60,7 @@ const SECTIONS = {
 };
 const MAIN_NAV = ["apercu", "formations", "cours", "lecons", "devoirs", "quiz", "calendrier", "certificats", "favoris"];
 const PALETTES = [
-  { id: "sage", label: "Sauge", swatch: "#2f6b4f" },
+  { id: "sage", label: "Sauge", swatch: "#00f08b" },
   { id: "ocean", label: "Océan", swatch: "#2a6f9a" },
   { id: "pastel", label: "Pastel", swatch: "#8ec3ea" },
   { id: "mono", label: "Noir & blanc", swatch: "#121212" },
@@ -77,7 +77,7 @@ function SidebarContent({ name, onNavigate, onLogout }) {
   return (
     <div className="flex h-full flex-col gap-3 p-4">
       <Link to="/" onClick={onNavigate} className="flex items-center gap-2.5 rounded-[14px] px-1 py-1" aria-label={`${name} — accueil du site`}>
-        <span className="grid h-10 w-10 flex-none place-items-center rounded-[13px] bg-[var(--cb-pill)] text-[var(--cb-on-pill)]"><span className="block h-6 w-6 bg-current" style={{ WebkitMask: `url(${logoUrl}) center / contain no-repeat`, mask: `url(${logoUrl}) center / contain no-repeat` }} aria-hidden="true" /></span>
+        <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-white p-[3px]"><img src={logoUrl} alt="" className="block h-full w-full object-contain" /></span>
         <b className="truncate text-[17px] font-bold tracking-[-0.02em]">{name}</b>
       </Link>
       <nav aria-label="Navigation de l'espace étudiant" className="cb-scroll -mr-2 flex-1 overflow-y-auto pr-2">

@@ -1,13 +1,13 @@
-/* Habillage « tableau de bord » de l'espace administrateur LearnSpace.
+/* Habillage « tableau de bord » de l'espace administrateur Zion Académie.
    Chargé après AdminDashboard.css : il remplace la coque (sidebar, topbar) et style la vue d'ensemble. */
 .admin-dashboard {
   --ad-ink: #0a0a0a;
   --ad-muted: #5c5c5c;
   --ad-border: #e0e0e0;
   --ad-surface: #f5f5f5;
-  --ad-green: #66b878;
-  --ad-green-deep: #2f7a42;
-  --ad-green-soft: #ddefe1;
+  --ad-green: #00f08b;
+  --ad-green-deep: #007a42;
+  --ad-green-soft: #d4fbe9;
   font-family: Inter, system-ui, sans-serif;
   color: var(--ad-ink);
   background: var(--ad-surface);
@@ -16,7 +16,7 @@
 /* Sidebar */
 .admin-sidebar { width: 264px; padding: 18px 14px 14px; color: var(--ad-ink); background: #fff; border-right: 1px solid var(--ad-border); }
 .admin-sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; color: var(--ad-ink); text-decoration: none; }
-.admin-logo-mark { flex: 0 0 auto; width: 34px; height: 34px; background: var(--ad-green); -webkit-mask: url("../../assets/learnspace-logo.png") center / contain no-repeat; mask: url("../../assets/learnspace-logo.png") center / contain no-repeat; }
+.admin-logo-mark { flex: 0 0 auto; width: 34px; height: 34px; background: url("../../assets/logo.png") center / contain no-repeat; }
 .admin-brand-text { display: grid; gap: 2px; font-family: Manrope, Inter, sans-serif; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
 .admin-brand-text small { color: var(--ad-muted); font-family: Inter, sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
 .admin-sidebar-nav { gap: 2px; }
@@ -36,9 +36,11 @@
 .admin-topbar-welcome { display: grid; gap: 2px; min-width: 0; margin-right: auto; }
 .admin-topbar-welcome strong { font-family: Manrope, Inter, sans-serif; font-size: 16px; }
 .admin-topbar-welcome span { color: var(--ad-muted); font-size: 12px; }
-.admin-global-search { position: relative; display: flex; align-items: center; gap: 8px; width: min(340px, 36vw); height: 40px; padding: 0 12px; border: 1px solid var(--ad-border); border-radius: 8px; background: var(--ad-surface); color: var(--ad-muted); }
-.admin-global-search:focus-within { border-color: var(--ad-ink); background: #fff; }
-.admin-global-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ad-ink); font: inherit; font-size: 13px; }
+.admin-global-search { position: relative; width: min(340px, 36vw); }
+.admin-global-search > div:first-child { display: block; width: 100%; }
+.admin-search-field { display: flex; align-items: center; gap: 8px; width: 100%; height: 42px; padding: 0 14px; border: 1px solid var(--ad-border); border-radius: 20px; background: var(--ad-surface); color: var(--ad-muted); }
+.admin-search-field:focus-within { border-color: var(--ad-ink); background: #fff; }
+.admin-search-field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ad-ink); font: inherit; font-size: 13px; }
 .admin-popover { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; display: grid; min-width: 260px; padding: 6px; border: 1px solid var(--ad-border); border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgb(10 10 10 / 0.08); }
 .admin-search-results { left: 0; right: auto; width: 100%; min-width: 280px; }
 .admin-popover a, .admin-popover p { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 9px 10px; border-radius: 6px; color: var(--ad-ink); font-size: 13px; text-decoration: none; }
@@ -155,3 +157,4 @@
 .adm-chart-card .adm-chart { flex: 1; min-height: 300px; }
 .admin-nav-link, .admin-logout-link { min-height: 34px; }
 .admin-nav-label { padding-top: 6px; }
+.admin-search-field input, .admin-search-field input:focus, .admin-search-field input:focus-visible { border: 0 !important; outline: 0 !important; box-shadow: none !important; background: transparent !important; }

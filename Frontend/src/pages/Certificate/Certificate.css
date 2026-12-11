@@ -7,7 +7,7 @@
 .certificate-local-disclaimer { margin: 14px auto 0; color: #858585; font-size: 9px; text-align: center; }
 .certificate-page-container .certificate-actions { margin-top: 20px; }
 .certificate-page-container .certificate-actions .button { display: inline-flex; align-items: center; gap: 7px; }
-.certificate-verification-status { display: grid; gap: 5px; max-width: 1000px; padding: 14px; margin: 0 auto 15px; border: 1px solid #ddefe1; border-radius: 9px; color: #2f7a42; background: #ddefe1; font-size: 11px; }
+.certificate-verification-status { display: grid; gap: 5px; max-width: 1000px; padding: 14px; margin: 0 auto 15px; border: 1px solid #d4fbe9; border-radius: 9px; color: #007a42; background: #d4fbe9; font-size: 11px; }
 .certificate-verification-status span { font-size: 9px; }
 .certificate-verification-status.is-revoked { border-color: #efc7c4; color: #a22b25; background: #fff0ef; }
 @media print {

@@ -50,11 +50,11 @@ function makePreviewVariables(course, studentName, template) {
     course_name: course?.title || "Formation de démonstration",
     completion_date: new Date().toLocaleDateString("fr-FR"),
     certificate_id: "LS-DEMO-2026-001",
-    institution_name: certificateSettings.issuer || "LearnSpace",
-    instructor_name: course?.instructor || "Formateur LearnSpace",
+    institution_name: certificateSettings.issuer || "Zion Académie",
+    instructor_name: course?.instructor || "Formateur Zion Académie",
     duration: course?.duration || "6 heures",
     score: "92%",
-    signature_name: certificateSettings.signatureName || "Direction LearnSpace",
+    signature_name: certificateSettings.signatureName || "Direction Zion Académie",
     signature_title: certificateSettings.signatureTitle || "Direction pédagogique",
   };
 }
@@ -200,7 +200,7 @@ function CertificateStudio({ courses }) {
       id,
       name: "Mon nouveau certificat",
       category: "Personnalisé",
-      description: "Modèle personnalisé LearnSpace.",
+      description: "Modèle personnalisé Zion Académie.",
       published: false,
       isDefault: false,
       frame: "minimal",
@@ -472,7 +472,7 @@ function CertificateStudio({ courses }) {
             <label>Format<select value={draft.format} onChange={(event) => updateDraft({ format: event.target.value })}><option value="landscape">A4 paysage</option><option value="portrait">A4 portrait</option><option value="custom">Format personnalisé</option></select></label>
             {draft.format === "custom" && <div className="certificate-dimensions"><label>Largeur (mm)<input type="number" min="80" max="500" value={draft.customWidth || 297} onChange={(event) => updateDraft({ customWidth: Number(event.target.value) })} /></label><label>Hauteur (mm)<input type="number" min="80" max="500" value={draft.customHeight || 210} onChange={(event) => updateDraft({ customHeight: Number(event.target.value) })} /></label></div>}
             <label>Arrière-plan<input type="color" value={draft.background?.startsWith("#") ? draft.background : "#ffffff"} onChange={(event) => updateDraft({ background: event.target.value, gradient: "", backgroundImage: "" })} /></label>
-            <label>Dégradé CSS<input value={draft.gradient || ""} onChange={(event) => updateDraft({ gradient: event.target.value, backgroundImage: "" })} placeholder="linear-gradient(120deg, #fff, #ddefe1)" /></label>
+            <label>Dégradé CSS<input value={draft.gradient || ""} onChange={(event) => updateDraft({ gradient: event.target.value, backgroundImage: "" })} placeholder="linear-gradient(120deg, #fff, #d4fbe9)" /></label>
             <button type="button" className="certificate-upload-button" onClick={() => bgFileRef.current?.click()}><ImagePlus size={14} /> Importer un fond image</button>
             <input ref={bgFileRef} type="file" accept="image/*" hidden onChange={(event) => readImageFile(event, (backgroundImage) => updateDraft({ backgroundImage, gradient: "" }))} />
             {selectedElement ? (

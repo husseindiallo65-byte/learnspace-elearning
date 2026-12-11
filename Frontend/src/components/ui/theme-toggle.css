@@ -1,0 +1,23 @@
+.theme-toggle {
+  display: flex;
+  flex: 0 0 auto;
+  width: 64px;
+  height: 32px;
+  padding: 4px;
+  border: 1px solid #e0e0e0;
+  border-radius: 999px;
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+.theme-toggle.is-dark { border-color: #27272a; background: #09090b; }
+.theme-toggle:focus-visible { outline: 2px solid #66b878; outline-offset: 2px; }
+.theme-toggle-row { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.theme-toggle-knob { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; transition: transform 0.3s ease, background 0.3s ease; }
+.theme-toggle-knob svg { width: 16px; height: 16px; }
+/* Thème clair : le rond principal glisse à droite, l'icône secondaire à gauche */
+.theme-toggle.is-light .theme-toggle-knob-main { background: #e5e7eb; color: #374151; transform: translateX(32px); }
+.theme-toggle.is-light .theme-toggle-knob-ghost { color: #0a0a0a; transform: translateX(-32px); }
+/* Thème sombre */
+.theme-toggle.is-dark .theme-toggle-knob-main { background: #27272a; color: #fff; }
+.theme-toggle.is-dark .theme-toggle-knob-ghost { background: transparent; color: #71717a; }

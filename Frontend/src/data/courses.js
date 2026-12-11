@@ -1,5 +1,6 @@
 import courseOfficeImg from "../assets/course-office.webp";
 import courseMarketingImg from "../assets/course-marketing.webp";
+import entrepreneuriatImg from "../assets/Entrepreneuriat & Business.jpg";
 import heroBgImg from "../assets/hero-bg.jpg";
 import { getCustomCategories } from "../utils/adminSettings.js";
 
@@ -195,7 +196,7 @@ export const courses = [
     rating: "4.8",
     color: "green",
     icon: "📈",
-    image: courseOfficeImg,
+    image: entrepreneuriatImg,
     shortDescription: "Transforme une idée en projet d’entreprise viable.",
     description: "Découvre les bases de l’entrepreneuriat, construis une proposition de valeur et apprends à organiser le lancement de ton activité.",
     instructor: "Aminata Ndiaye",

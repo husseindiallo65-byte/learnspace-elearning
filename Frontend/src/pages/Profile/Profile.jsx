@@ -76,8 +76,8 @@ export default function Profile() {
               onChange={handlePhoto}
               aria-label="Ajouter ou modifier la photo de profil"
             />
-            <h2>{fullName || "Étudiant LearnSpace"}</h2>
-            <span className="pill profile-student-pill"><span /> Étudiant LearnSpace</span>
+            <h2>{fullName || "Étudiant Zion Académie"}</h2>
+            <span className="pill profile-student-pill"><span /> Étudiant Zion Académie</span>
             {profile.email && (
               <p className="profile-card-email"><Mail size={14} />{profile.email}</p>
             )}

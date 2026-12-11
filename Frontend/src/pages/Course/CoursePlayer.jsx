@@ -179,7 +179,7 @@ export default function CoursePlayer() {
         <Link className="course-player-back" to="/formations">
           <ArrowLeft size={17} /> Quitter le cours
         </Link>
-        <Link className="course-player-brand" to={returnUrl} aria-label="Retour au tableau de bord LearnSpace">
+        <Link className="course-player-brand" to={returnUrl} aria-label="Retour au tableau de bord Zion Académie">
           Learn<span>Space</span>
         </Link>
       </header>

@@ -22,7 +22,7 @@ function getCertificateVariables(record) {
     instructor_name: record.instructorName,
     duration: record.duration,
     score: record.score == null ? "—" : `${record.score}%`,
-    signature_name: record.settings.signatureName || "Direction LearnSpace",
+    signature_name: record.settings.signatureName || "Direction Zion Académie",
     signature_title: record.settings.signatureTitle,
   };
 }

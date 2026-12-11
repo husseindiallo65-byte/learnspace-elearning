@@ -105,7 +105,7 @@ function NoticeList({ items, readIds, limit = 4 }) {
         return (
           <li key={item.id}>
             <Link to={item.to} className="cb-row flex items-start gap-3 rounded-[14px] p-2">
-              <span className="cb-well grid h-8 w-8 flex-none place-items-center rounded-full text-[var(--cb-primary)]"><Icon size={16} aria-hidden="true" /></span>
+              <span className="cb-well grid h-8 w-8 flex-none place-items-center rounded-full text-[var(--cb-primary-ink)]"><Icon size={16} aria-hidden="true" /></span>
               <span className="min-w-0">
                 <span className="block text-[13.5px]">{item.text}</span>
                 <small className="cb-faint text-xs">{fmtDate(item.date)}{unread ? " · nouveau" : ""}</small>
@@ -128,7 +128,7 @@ function Deadlines({ data, limit = 4 }) {
       {items.map((course) => (
         <li key={course.id}>
           <Link to={`/formations/${course.id}`} className="cb-row flex items-center gap-3 rounded-[14px] p-2">
-            <span className="cb-well grid h-9 w-9 flex-none place-items-center rounded-[12px] text-[var(--cb-primary)]"><ClipboardCheck size={17} aria-hidden="true" /></span>
+            <span className="cb-well grid h-9 w-9 flex-none place-items-center rounded-[12px] text-[var(--cb-primary-ink)]"><ClipboardCheck size={17} aria-hidden="true" /></span>
             <span className="min-w-0 flex-1">
               <b className="block truncate text-[13.5px]">Quiz final — {course.title}</b>
               <small className="cb-faint text-xs">À passer · pas de date limite</small>
@@ -462,7 +462,7 @@ export function CalendrierView({ data }) {
                 className="grid aspect-square place-items-center rounded-[12px] text-[13px] font-semibold"
                 style={{
                   background: `var(--cb-heat-${lvl})`,
-                  color: lvl >= 3 ? "var(--cb-bg)" : "var(--cb-text)",
+                  color: lvl >= 4 ? "var(--cb-bg)" : "var(--cb-text)",
                   boxShadow: selected === key ? "0 0 0 2px var(--cb-text)" : isToday ? "0 0 0 1.5px var(--cb-primary)" : "none",
                 }}
               >
@@ -579,7 +579,7 @@ export function AssistanceView() {
       <Pane i={1} className="cb-callout !shadow-none">
         <LifeBuoy size={26} aria-hidden="true" />
         <h2 className="mt-3 text-[18px] font-semibold">Besoin d'aide ?</h2>
-        <p className="mt-1 text-[13.5px] opacity-80">Écris à l'équipe LearnSpace, elle te répond par e-mail.</p>
+        <p className="mt-1 text-[13.5px] opacity-80">Écris à l'équipe Zion Académie, elle te répond par e-mail.</p>
         <a href={`mailto:${supportEmail}?subject=${encodeURIComponent("Assistance — espace étudiant")}`} className="cb-btn mt-4 !bg-white !text-[#14202a]"><Mail size={16} aria-hidden="true" /> {supportEmail}</a>
         <Link to="/#contact" className="mt-3 inline-block text-[13px] font-semibold underline underline-offset-[3px]">Ou utilise le formulaire de contact</Link>
       </Pane>

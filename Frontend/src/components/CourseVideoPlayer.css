@@ -41,7 +41,7 @@
   flex: 0 0 auto;
   border-radius: 14px;
   color: #0a0a0a;
-  background: #66b878;
+  background: #00f08b;
 }
 
 .video-course-sidebar-header h2,
@@ -70,8 +70,8 @@
 .video-course-choice:hover,
 .video-course-choice.active {
   border-color: transparent;
-  color: #2f7a42;
-  background: #ddefe1;
+  color: #007a42;
+  background: #d4fbe9;
 }
 
 .video-course-progress {
@@ -89,7 +89,7 @@
   font-size: 13px;
 }
 
-.video-progress-info strong { color: #2f7a42; }
+.video-progress-info strong { color: #007a42; }
 
 .video-progress-track {
   height: 7px;
@@ -102,7 +102,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #66b878;
+  background: #00f08b;
   transition: width 0.3s;
 }
 
@@ -128,8 +128,8 @@
 }
 
 .video-lesson-item:hover { background: #f1f8f3; }
-.video-lesson-item.active { color: #2f7a42; background: #ddefe1; font-weight: 600; }
-.video-lesson-status { display: flex; flex: 0 0 auto; color: #2f7a42; }
+.video-lesson-item.active { color: #007a42; background: #d4fbe9; font-weight: 600; }
+.video-lesson-status { display: flex; flex: 0 0 auto; color: #007a42; }
 .video-lesson-title { min-width: 0; }
 
 .video-course-main { min-width: 0; }
@@ -153,8 +153,8 @@
   display: inline-flex;
   padding: 7px 12px;
   border-radius: 7px;
-  color: #2f7a42;
-  background: #ddefe1;
+  color: #007a42;
+  background: #d4fbe9;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -202,7 +202,7 @@
 }
 .video-lesson-text h3 { margin: 0 0 12px; color: #1d1d1d; font-size: 20px; }
 .video-lesson-text p { margin: 0; color: #5a5a5a; font-size: 15px; line-height: 1.9; white-space: pre-line; }
-.video-lesson-text a { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; color: #2f7a42; font-size: 13px; font-weight: 600; text-decoration: none; }
+.video-lesson-text a { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; color: #007a42; font-size: 13px; font-weight: 600; text-decoration: none; }
 
 .video-quiz-start,
 .video-lesson-complete {
@@ -211,7 +211,7 @@
   border: 0;
   border-radius: 10px;
   color: #0a0a0a;
-  background: #66b878;
+  background: #00f08b;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -219,18 +219,18 @@
 }
 
 .video-quiz-start:hover,
-.video-lesson-complete:not(:disabled):hover { background: #66b878; }
+.video-lesson-complete:not(:disabled):hover { background: #00f08b; }
 .video-course-quiz { margin-top: 35px; }
 .video-course-quiz .quiz-panel { padding: 28px; border: 1px solid #e8e8e8; border-radius: 18px; color: #1d1d1d; background: #ffffff; }
 .video-course-quiz .quiz-question { border-bottom: 1px solid #efefef; border-top: 0; }
 .video-course-quiz .quiz-question legend { color: #1d1d1d; font-size: 15px; line-height: 1.6; }
 .video-course-quiz .quiz-answer-hint { color: #8a8a8a; }
 .video-course-quiz .quiz-option { border-color: #e8e8e8; color: #1d1d1d; font-size: 14px; }
-.video-course-quiz .quiz-option:has(input:checked) { border-color: #66b878; background: #ddefe1; }
-.video-course-quiz .quiz-option input { accent-color: #25a75b; }
+.video-course-quiz .quiz-option:has(input:checked) { border-color: #00f08b; background: #d4fbe9; }
+.video-course-quiz .quiz-option input { accent-color: #00d67c; }
 .video-course-quiz .quiz-result { border-radius: 14px; background: #f1f8f3; }
 .video-course-quiz .quiz-result p { color: #6e6e6e; }
-.video-course-quiz .quiz-result .result-score { color: #2f7a42; }
+.video-course-quiz .quiz-result .result-score { color: #007a42; }
 
 .video-lesson-footer {
   display: flex;
@@ -248,17 +248,17 @@
   padding: 13px 20px;
   border: 0;
   border-radius: 10px;
-  color: #2f7a42;
-  background: #ddefe1;
+  color: #007a42;
+  background: #d4fbe9;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s;
 }
 
-.video-lesson-navigation:hover:not(:disabled) { background: #ddefe1; }
+.video-lesson-navigation:hover:not(:disabled) { background: #d4fbe9; }
 .video-lesson-navigation:disabled { opacity: 0.45; cursor: not-allowed; }
-.video-lesson-complete:disabled { color: #2f7a42; background: #ddefe1; cursor: default; }
+.video-lesson-complete:disabled { color: #007a42; background: #d4fbe9; cursor: default; }
 
 @media (max-width: 850px) {
   .video-course-player { grid-template-columns: 1fr; }

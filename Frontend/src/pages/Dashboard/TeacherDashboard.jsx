@@ -23,6 +23,7 @@ import courseReactImg from "../../assets/course-react.webp";
 import courseDesignImg from "../../assets/course-design.webp";
 import courseMarketingImg from "../../assets/course-marketing.webp";
 import courseOfficeImg from "../../assets/course-office.webp";
+import logoImg from "../../assets/logo.png";
 import "./Dashboard.css";
 
 const menuItems = [
@@ -370,7 +371,7 @@ export default function TeacherDashboard() {
     const name = formData.get("name");
     const email = formData.get("email");
     const message = formData.get("message");
-    const subject = `Message LearnSpace de ${name}`;
+    const subject = `Message Zion Académie de ${name}`;
     const body = `Nom : ${name}\nE-mail : ${email}\n\nMessage :\n${message}`;
     setDashboardContactNotice("Ton application de messagerie va s’ouvrir pour préparer le message.");
     window.location.href = `mailto:husseindiallo65@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -390,7 +391,7 @@ export default function TeacherDashboard() {
 
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
         <a href="#home" className="pte-logo">
-          <span className="logo-symbol"><GraduationCap size={30} /></span>
+          <span className="logo-symbol"><img src={logoImg} alt="" /></span>
           <span>Learn<span className="logo-light">Space</span></span>
         </a>
 
@@ -556,7 +557,7 @@ export default function TeacherDashboard() {
             {courses[0] && <Quiz course={courses[0]} />}
 
             <footer className="dashboard-footer">
-              <span>LearnSpace © 2026</span>
+              <span>Zion Académie © 2026</span>
               <span>Apprendre aujourd'hui. Réussir demain.</span>
             </footer>
           </section>
@@ -683,7 +684,7 @@ export default function TeacherDashboard() {
             </div>
 
             <footer className="dashboard-footer">
-              <span>LearnSpace © 2026</span>
+              <span>Zion Académie © 2026</span>
               <span>Apprendre aujourd'hui. Réussir demain.</span>
             </footer>
           </section>
@@ -817,7 +818,7 @@ export default function TeacherDashboard() {
               ))}
             </div>
             <footer className="dashboard-footer">
-              <span>LearnSpace © 2026</span>
+              <span>Zion Académie © 2026</span>
               <span>Apprendre aujourd'hui. Réussir demain.</span>
             </footer>
           </section>
@@ -868,7 +869,7 @@ export default function TeacherDashboard() {
               </div>
             )}
             <footer className="dashboard-footer">
-              <span>LearnSpace © 2026</span>
+              <span>Zion Académie © 2026</span>
               <span>Apprendre aujourd'hui. Réussir demain.</span>
             </footer>
           </section>
@@ -945,7 +946,7 @@ export default function TeacherDashboard() {
               </div>
             )}
             <footer className="dashboard-footer">
-              <span>LearnSpace © 2026</span>
+              <span>Zion Académie © 2026</span>
               <span>Apprendre aujourd'hui. Réussir demain.</span>
             </footer>
           </section>
@@ -1035,7 +1036,7 @@ export default function TeacherDashboard() {
               </div>
             )}
             <footer className="dashboard-footer">
-              <span>LearnSpace © 2026</span>
+              <span>Zion Académie © 2026</span>
               <span>Apprendre aujourd'hui. Réussir demain.</span>
             </footer>
           </section>
@@ -1049,7 +1050,7 @@ export default function TeacherDashboard() {
             <div className="dashboard-contact-grid">
               <aside className="dashboard-contact-info">
                 <span className="dashboard-contact-icon"><Mail size={22} /></span>
-                <h2>Contacter LearnSpace</h2>
+                <h2>Contacter Zion Académie</h2>
                 <p>Notre équipe est disponible pour répondre à tes questions sur les formations et ton espace professeur.</p>
                 <a href="mailto:husseindiallo65@gmail.com">husseindiallo65@gmail.com</a>
                 <div className="dashboard-contact-response"><Clock3 size={16} /> Nous te répondrons dans les plus brefs délais.</div>
@@ -1073,7 +1074,7 @@ export default function TeacherDashboard() {
               </form>
             </div>
             <footer className="dashboard-footer">
-              <span>LearnSpace © 2026</span>
+              <span>Zion Académie © 2026</span>
               <span>Apprendre aujourd'hui. Réussir demain.</span>
             </footer>
           </section>

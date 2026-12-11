@@ -19,6 +19,7 @@ import courseReact from "../../../assets/course-react.webp";
 import courseDesign from "../../../assets/course-design.webp";
 import courseMarketing from "../../../assets/course-marketing.webp";
 import courseOffice from "../../../assets/course-office.webp";
+import entrepreneuriatImg from "../../../assets/Entrepreneuriat & Business.jpg";
 import heroImage from "../../../assets/hero-bg.jpg";
 
 const IMAGES_BY_ID = {
@@ -26,6 +27,7 @@ const IMAGES_BY_ID = {
   "design-graphique": courseDesign,
   "marketing-digital": courseMarketing,
   bureautique: courseOffice,
+  "entrepreneuriat-business": entrepreneuriatImg,
   "html-css": courseReact,
   "javascript-debutant": courseReact,
 };

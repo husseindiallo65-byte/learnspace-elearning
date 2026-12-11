@@ -35,11 +35,14 @@ import { getCatalogCourses, saveCatalogCourses } from "../../data/courses.js";
 import { logoutDemoAccount } from "../../utils/demoAuth.js";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import { getAdminStatsApi, listEnrollmentsApi, listUsersApi } from "../../utils/apiAdmin.js";
+import { BorderBeam } from "../../components/ui/border-beam-search.jsx";
+import { ThemeToggle } from "../../components/ui/theme-toggle.jsx";
 import AdminTools from "./AdminTools.jsx";
 import AdminOverview from "./AdminOverview.jsx";
 import AdminStudents from "./AdminStudents.jsx";
 import "./AdminDashboard.css";
 import "./AdminShell.css";
+import "./AdminDark.css";
 
 const emptyForm = {
   title: "",
@@ -115,6 +118,8 @@ export default function AdminDashboard() {
   const activeSection = location.pathname.replace(/^\/admin\/?/, "") || "overview";
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isDark, setIsDark] = useState(() => { try { return localStorage.getItem("learnspace_admin_theme") === "dark"; } catch { return false; } });
+  const toggleTheme = () => setIsDark((value) => { const next = !value; try { localStorage.setItem("learnspace_admin_theme", next ? "dark" : "light"); } catch { /* stockage indisponible */ } return next; });
   const [users, setUsers] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
   const [stats, setStats] = useState(null);
@@ -377,12 +382,12 @@ export default function AdminDashboard() {
   const initials = (user?.name || "Admin").split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
   return (
-    <main className="admin-dashboard">
+    <main className="admin-dashboard" data-theme={isDark ? "dark" : "light"}>
       {sidebarOpen && <button className="admin-sidebar-overlay" type="button" onClick={() => setSidebarOpen(false)} aria-label="Fermer le menu" />}
       <aside className={`admin-sidebar ${sidebarOpen ? "is-open" : ""}`}>
         <Link className="admin-sidebar-brand" to="/">
           <span className="admin-logo-mark" aria-hidden="true" />
-          <span className="admin-brand-text">LearnSpace<small>Administration</small></span>
+          <span className="admin-brand-text">Zion Académie<small>Administration</small></span>
         </Link>
         <nav className="admin-sidebar-nav" aria-label="Navigation administrateur">
           {navigationGroups.map((group) => (
@@ -418,17 +423,21 @@ export default function AdminDashboard() {
           </button>
           <div className="admin-topbar-welcome">
             <strong>Bonjour{user?.name ? `, ${user.name.split(" ")[0]}` : ""}</strong>
-            <span>Voici l’état de la plateforme LearnSpace</span>
+            <span>Voici l’état de la plateforme Zion Académie</span>
           </div>
           <div className="admin-global-search">
-            <Search size={16} aria-hidden="true" />
-            <input
-              value={globalQuery}
-              onChange={(event) => { setGlobalQuery(event.target.value); setSearchOpen(true); }}
-              onFocus={() => setSearchOpen(true)}
-              placeholder="Rechercher une formation, un utilisateur…"
-              aria-label="Recherche globale"
-            />
+            <BorderBeam size="line" colorVariant="colorful" theme={isDark ? "dark" : "light"} duration={3.1} borderRadius={20}>
+              <div className="admin-search-field">
+                <Search size={16} aria-hidden="true" />
+                <input
+                  value={globalQuery}
+                  onChange={(event) => { setGlobalQuery(event.target.value); setSearchOpen(true); }}
+                  onFocus={() => setSearchOpen(true)}
+                  placeholder="Rechercher une formation, un utilisateur…"
+                  aria-label="Recherche globale"
+                />
+              </div>
+            </BorderBeam>
             {searchOpen && globalQuery.trim().length >= 2 && (
               <div className="admin-popover admin-search-results">
                 {searchResults.length ? searchResults.map((result) => (
@@ -439,6 +448,7 @@ export default function AdminDashboard() {
               </div>
             )}
           </div>
+          <ThemeToggle isDark={isDark} onToggle={toggleTheme} />
           <div className="admin-notif">
             <button type="button" className="admin-icon-button" onClick={() => setNotifOpen((open) => !open)} aria-label="Notifications" aria-expanded={notifOpen}>
               <Bell size={18} />{notifications.length > 0 && <i className="admin-notif-dot" />}
@@ -598,7 +608,7 @@ export default function AdminDashboard() {
         ) : (
           <AdminTools section={activeSection === "courses" ? "modules" : activeSection} courses={allCourses} onSaveCourses={persistCourses} />
         )}
-        <footer className="admin-footer">LearnSpace · Administration</footer>
+        <footer className="admin-footer">Zion Académie · Administration</footer>
       </div>
       </div>
     </main>

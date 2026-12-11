@@ -11,7 +11,7 @@ const ACTIVITY_KEY = "learnspace-activity";
 
 const defaultProfile = {
   firstName: "Étudiant",
-  lastName: "LearnSpace",
+  lastName: "Zion Académie",
   email: "",
   phone: "",
   bio: "Je progresse un cours à la fois.",

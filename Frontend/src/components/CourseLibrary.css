@@ -11,7 +11,7 @@
 
 .library-badge {
   display: inline-flex;
-  color: #2f7a42;
+  color: #007a42;
   font-size: 12px;
   font-weight: 700;
 }
@@ -68,7 +68,7 @@
 .pdf-content { min-width: 0; }
 
 .pdf-category {
-  color: #2f7a42;
+  color: #007a42;
   font-size: 12px;
   font-weight: 700;
 }
@@ -88,7 +88,7 @@
   border: 0;
   border-radius: 10px;
   color: #0a0a0a;
-  background: #66b878;
+  background: #00f08b;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
