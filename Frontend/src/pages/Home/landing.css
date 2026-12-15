@@ -12,6 +12,7 @@
 @source "../Contact/Contact.jsx";
 @source "../../components/ui";
 @source "../Dashboard/student";
+@source "../Dashboard/teacher";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;

@@ -3,6 +3,7 @@ const cors = require('@fastify/cors');
 require('dotenv').config();
 
 const adminRoutes = require('./routes/admin.routes');
+const teacherRoutes = require('./routes/teacher.routes');
 const quizResultsRoutes = require('./routes/quizResults.routes');
 const authRoutes = require('./routes/auth.routes');
 const courseRoutes = require('./routes/courses.routes');
@@ -28,6 +29,7 @@ server.get('/health', async (request, reply) => {
 // Register API Routes
 server.register(authRoutes, { prefix: '/api/auth' });
 server.register(adminRoutes, { prefix: '/api/admin' });
+server.register(teacherRoutes, { prefix: '/api/teacher' });
 server.register(quizResultsRoutes, { prefix: '/api/quiz-results' });
 server.register(courseRoutes, { prefix: '/api/courses' });
 server.register(enrollmentRoutes, { prefix: '/api/enrollments' });

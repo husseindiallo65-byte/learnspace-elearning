@@ -34,6 +34,7 @@ import { Textarea } from "@/components/ui/textarea.jsx";
 import { Label } from "@/components/ui/label.jsx";
 import { FlipGallery } from "@/components/ui/flip-gallery.jsx";
 import { PerspectiveGallery } from "@/components/ui/perspective-gallery.jsx";
+import { IsoIllustration } from "@/components/ui/iso-icons";
 import heroImage from "../../assets/hero-bg.jpg";
 import heroVideo from "../../assets/5388945_Coll_wavebreak_Class_1280x720.mp4";
 import courseReact from "../../assets/course-react.webp";
@@ -200,6 +201,7 @@ export default function Home() {
       subtitle: inCategory[0]?.shortDescription,
       meta: `${inCategory.length} ${inCategory.length > 1 ? "formations" : "formation"}`,
       icon: categoryIcons[category] || BookOpen,
+      illustration: <IsoIllustration name={category} className="block h-auto w-full" />,
       tone: tonesCycle[index % tonesCycle.length],
     };
   });

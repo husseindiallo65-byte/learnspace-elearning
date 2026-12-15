@@ -20,12 +20,15 @@ import {
   PlayCircle,
   Search,
   Settings,
+  Sparkles,
   Sun,
+  Trash2,
   UserRound,
   X,
 } from "lucide-react";
 import { useAuth } from "../../../auth/AuthContext.jsx";
 import { getSiteSettings } from "../../../utils/adminSettings.js";
+import { clearDemoData, isDemoLoaded, loadDemoData } from "../../../utils/demoData.js";
 import NotFound from "../../NotFound.jsx";
 import useStudentData from "./useStudentData.js";
 import { Avatar, BACK, EXPO, Pane, PaneHead, RiseTitle, useOutsideClose } from "./ui.jsx";
@@ -123,6 +126,12 @@ function SidebarContent({ name, onNavigate, onLogout }) {
 
 /* ── Paramètres ────────────────────────────────────────────────────────── */
 function SettingsView({ theme, palette, onTheme, onPalette, user, photo, data }) {
+  const [demo, setDemo] = useState(isDemoLoaded);
+  const toggleDemo = () => {
+    if (demo) clearDemoData(); else loadDemoData(user);
+    setDemo(isDemoLoaded());
+    data.refresh();
+  };
   return (
     <div className="grid gap-4 xl:grid-cols-2">
       <Pane i={0}>
@@ -157,6 +166,15 @@ function SettingsView({ theme, palette, onTheme, onPalette, user, photo, data })
           <Link to="/profil" className="cb-btn cb-btn-ink cb-btn-sm"><UserRound size={15} aria-hidden="true" /> Modifier mon profil</Link>
           <button type="button" className="cb-btn cb-btn-sm" onClick={data.markAllRead} disabled={!data.unread}><Check size={15} aria-hidden="true" /> Marquer les notifications comme lues</button>
         </div>
+      </Pane>
+      <Pane i={2} className="xl:col-span-2">
+        <PaneHead title="Données de démonstration" sub="Remplis ton espace avec des exemples pour découvrir tous les écrans." />
+        <p className="cb-muted mb-4 max-w-[70ch] text-[13.5px]">
+          Ajoute des inscriptions, une progression, des quiz, un certificat, des favoris et deux semaines d'activité. Ces données restent dans ce navigateur ; « Retirer » rétablit exactement l'état d'avant.
+        </p>
+        <button type="button" onClick={toggleDemo} className={`cb-btn cb-btn-sm ${demo ? "" : "cb-btn-ink"}`}>
+          {demo ? <><Trash2 size={15} aria-hidden="true" /> Retirer les données de démonstration</> : <><Sparkles size={15} aria-hidden="true" /> Charger des données de démonstration</>}
+        </button>
       </Pane>
     </div>
   );

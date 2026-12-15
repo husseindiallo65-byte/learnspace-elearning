@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
@@ -8,13 +8,27 @@ import { getSiteSettings } from "../utils/adminSettings.js";
 export default function Header() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, logout, user, homePath } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const userRef = useRef(null);
+  const displayName = user?.name || user?.fullName || user?.email || "Utilisateur";
+  const initials = displayName.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "U";
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onDown = (event) => { if (!userRef.current?.contains(event.target)) setMenuOpen(false); };
+    const onKey = (event) => { if (event.key === "Escape") setMenuOpen(false); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [menuOpen]);
   const siteSettings = getSiteSettings();
   const close = () => setOpen(false);
 
   const handleLogout = () => {
     logout();
     close();
+    setMenuOpen(false);
     navigate("/");
   };
 
@@ -34,13 +48,34 @@ export default function Header() {
           <NavLink to="/categories" onClick={close}>Catégories</NavLink>
           <NavLink to="/contact" onClick={close}>Contact</NavLink>
           {isAuthenticated && (
-            <button className="mobile-auth-action" type="button" onClick={handleLogout}>Se déconnecter</button>
+            <>
+              <NavLink className="mobile-only-link" to={homePath} onClick={close}>Mon tableau de bord</NavLink>
+              <button className="mobile-auth-action" type="button" onClick={handleLogout}>Se déconnecter</button>
+            </>
           )}
         </nav>
         {isAuthenticated ? (
-          <button className="button button-small header-cta is-desktop-only" type="button" onClick={handleLogout}>
-            <LogOut size={15} /> Se déconnecter
-          </button>
+          <div className="header-user is-desktop-only" ref={userRef}>
+            <Link className="button button-small header-cta" to={homePath}>Mon tableau de bord</Link>
+            <button
+              type="button"
+              className="header-avatar"
+              onClick={() => setMenuOpen((value) => !value)}
+              aria-label={`Menu du compte de ${displayName}`}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+            >
+              {initials}
+            </button>
+            {menuOpen && (
+              <div className="header-account-menu" role="menu">
+                <p className="header-account-name">{displayName}</p>
+                <button type="button" role="menuitem" onClick={handleLogout}>
+                  <LogOut size={15} /> Se déconnecter
+                </button>
+              </div>
+            )}
+          </div>
         ) : (
           <Link className="button button-small header-cta" to="/connexion">Connexion</Link>
         )}

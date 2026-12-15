@@ -91,6 +91,7 @@ export function PerspectiveGallery({ label = "Galerie", items, onSelect, classNa
                   {Icon && <Icon className="size-8" aria-hidden="true" />}
                   <span className="font-display text-sm font-bold opacity-70">{String(i + 1).padStart(2, "0")}</span>
                 </span>
+                {item.illustration && <span className="block overflow-hidden rounded-lg">{item.illustration}</span>}
                 <span className="flex flex-col gap-2">
                   <span className="font-display text-xl font-extrabold leading-tight tracking-tight">{item.title}</span>
                   {item.subtitle && <span className="line-clamp-3 text-sm leading-relaxed opacity-80">{item.subtitle}</span>}

@@ -14,7 +14,7 @@ import Course from "./pages/Course/Course.jsx";
 import CoursePlayer from "./pages/Course/CoursePlayer.jsx";
 import Dashboard from "./pages/Dashboard/Dashboard.jsx";
 import StudentDashboard from "./pages/Dashboard/student/StudentDashboard.jsx";
-import TeacherDashboard from "./pages/Dashboard/TeacherDashboard.jsx";
+import TeacherDashboard from "./pages/Dashboard/teacher/TeacherDashboard.jsx";
 import AdminDashboard from "./pages/Admin/AdminDashboard.jsx";
 import Profile from "./pages/Profile/Profile.jsx";
 import Certificate from "./pages/Certificate/Certificate.jsx";
@@ -110,8 +110,8 @@ export default function App() {
           <Route path="/formations" element={<Formations />} />
           <Route path="/categories" element={<Categories />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/formations/:id" element={<ProtectedRoute roles={["STUDENT"]}><FormationDetail /></ProtectedRoute>} />
-          <Route path="/course/:id" element={<ProtectedRoute roles={["STUDENT", "ADMIN"]}><CoursePlayer /></ProtectedRoute>} />
+          <Route path="/formations/:id" element={<ProtectedRoute roles={["STUDENT", "TEACHER"]}><FormationDetail /></ProtectedRoute>} />
+          <Route path="/course/:id" element={<ProtectedRoute roles={["STUDENT", "TEACHER", "ADMIN"]}><CoursePlayer /></ProtectedRoute>} />
           <Route path="/formations/:id/cours/:chapterId" element={<ProtectedRoute roles={["STUDENT"]}><Course /></ProtectedRoute>} />
 
           {/* Tableau de bord étudiant */}
@@ -138,7 +138,7 @@ export default function App() {
           />
           {/* Tableau de bord professeur */}
           <Route
-            path="/dashboard/teacher"
+            path="/dashboard/teacher/*"
             element={
               <ProtectedRoute roles={["TEACHER"]}>
                 <TeacherDashboard />
