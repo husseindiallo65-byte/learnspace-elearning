@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { safeHttpUrl } from "../utils/safeUrl.js";
 import { ArrowRight, BookOpen, CheckCircle2, ChevronLeft, ChevronRight, CirclePlay } from "lucide-react";
 import { Link } from "react-router-dom";
 import { courses as defaultCourses, getAllChapters, getCatalogCourses } from "../data/courses.js";
@@ -164,7 +165,7 @@ export default function CourseVideoPlayer() {
             {activeLesson.videoEmbedUrl ? (
               <div className="video-lesson-player">
                 <iframe
-                  src={activeLesson.videoEmbedUrl}
+                  src={safeHttpUrl(activeLesson.videoEmbedUrl, { httpsOnly: true })}
                   title={`Vidéo : ${activeLesson.title}`}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   referrerPolicy="strict-origin-when-cross-origin"
@@ -183,7 +184,7 @@ export default function CourseVideoPlayer() {
               <h3>Contenu de la leçon</h3>
               <p>{activeLesson.content}</p>
               {activeLesson.videoUrl && (
-                <a href={activeLesson.videoUrl} target="_blank" rel="noreferrer">
+                <a href={safeHttpUrl(activeLesson.videoUrl) || undefined} target="_blank" rel="noopener noreferrer">
                   Ouvrir cette vidéo sur YouTube <ArrowRight size={14} />
                 </a>
               )}

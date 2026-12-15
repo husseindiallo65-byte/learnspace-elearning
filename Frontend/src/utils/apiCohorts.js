@@ -22,6 +22,8 @@ export const listAvailableCohortsApi = () => cohortFetch('/available');
 export const getPublicCohortApi = (id) => cohortFetch(`/${id}/public`);
 export const getCohortStatsApi = () => cohortFetch('/stats');
 export const listMembershipsApi = () => cohortFetch('/memberships');
+export const listAllAnnouncementsApi = () => cohortFetch('/announcements');
+export const listAllResourcesApi = () => cohortFetch('/resources');
 export const getCohortCalendarApi = () => cohortFetch('/calendar');
 export const getCohortApi = (id) => cohortFetch(`/${id}`);
 export const createCohortApi = (cohort) => cohortFetch('', { method: 'POST', body: cohort });
@@ -38,6 +40,7 @@ export const removeCohortStudentApi = (id, studentId) => cohortFetch(`/${id}/stu
 export const setCohortProgressApi = (id, studentId, progress, note) =>
   cohortFetch(`/${id}/students/${studentId}/progress`, { method: 'PUT', body: { progress, note } });
 export const createSessionApi = (id, session) => cohortFetch(`/${id}/sessions`, { method: 'POST', body: session });
+export const cancelSessionApi = (id, itemId) => cohortFetch(`/${id}/sessions/${itemId}/cancel`, { method: 'POST' });
 export const deleteSessionApi = (id, itemId) => cohortFetch(`/${id}/sessions/${itemId}`, { method: 'DELETE' });
 export const createAnnouncementApi = (id, announcement) => cohortFetch(`/${id}/announcements`, { method: 'POST', body: announcement });
 export const deleteAnnouncementApi = (id, itemId) => cohortFetch(`/${id}/announcements/${itemId}`, { method: 'DELETE' });

@@ -18,6 +18,7 @@ export default function Auth({ mode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const isRegistration = mode === "register";
+  const sessionExpired = !isRegistration && new URLSearchParams(location.search).get("session") === "expiree";
 
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -107,7 +108,7 @@ export default function Auth({ mode }) {
                     value={values.password}
                     onChange={update}
                     autoComplete={isRegistration ? "new-password" : "current-password"}
-                    minLength={8}
+                    minLength={isRegistration ? 10 : undefined}
                     required
                   />
                   <button
@@ -129,9 +130,11 @@ export default function Auth({ mode }) {
                     )}
                   </button>
                 </div>
-                {isRegistration && <small>Utilise au moins 8 caractères.</small>}
+                {isRegistration && <small>10 caractères minimum, avec une majuscule, une minuscule et un chiffre.</small>}
+                {!isRegistration && <small><Link to="/mot-de-passe-oublie">Mot de passe oublié ?</Link></small>}
               </div>
 
+              {sessionExpired && !error && <p className="auth-error" role="status">Ta session a expiré. Reconnecte-toi pour continuer.</p>}
               {error && <p className="auth-error" role="alert">{error}</p>}
 
               <button className="button button-fill-left button-primary-hover auth-submit" type="submit" disabled={submitting}>

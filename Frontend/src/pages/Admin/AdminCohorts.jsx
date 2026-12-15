@@ -188,10 +188,10 @@ function CohortForm({ initial, courses, teachers, onSaved, onCancel }) {
   );
 }
 
-export default function AdminCohorts({ users, courses }) {
+export default function AdminCohorts({ users, courses, forcePage }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const page = cohortPageFromPath(location.pathname);
+  const page = forcePage || cohortPageFromPath(location.pathname);
   const selectedId = page === "detail" ? Number(location.pathname.replace(/^\/admin\/cohorts\//, "").split("/")[0]) : null;
 
   const [cohorts, setCohorts] = useState(null);

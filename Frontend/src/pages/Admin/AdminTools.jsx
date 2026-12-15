@@ -29,7 +29,7 @@ function isValidQuestion(question) {
   return answers.length > 0 && answers.every((answer) => Number.isInteger(answer) && answer >= 0 && answer < question.options.length);
 }
 
-function AdminTools({ section, courses, onSaveCourses }) {
+function AdminTools({ section, courses, onSaveCourses, view }) {
   const [selectedCourseId, setSelectedCourseId] = useState(courses[0]?.id || "");
   const selectedCourse = courses.find((course) => course.id === selectedCourseId);
   const [modulesDraft, setModulesDraft] = useState([]);
@@ -280,11 +280,16 @@ function AdminTools({ section, courses, onSaveCourses }) {
                       <section className="admin-module-card" key={module.id}>
                         <div className="admin-module-heading">
                           <span className="admin-module-number">Module {moduleIndex + 1}</span>
-                          <button className="admin-danger-button" type="button" onClick={() => removeModule(module.id)}>Supprimer le module</button>
+                          {view !== "lecons" && <button className="admin-danger-button" type="button" onClick={() => removeModule(module.id)}>Supprimer le module</button>}
                         </div>
-                        <label>Titre du module<input value={module.title || ""} onChange={(event) => updateModule(module.id, { title: event.target.value })} maxLength={120} required /></label>
-                        <label>Présentation du module<textarea rows={2} value={module.description || ""} onChange={(event) => updateModule(module.id, { description: event.target.value })} maxLength={500} placeholder="Présente les notions et compétences abordées dans ce module." /></label>
-                        <div className="admin-chapter-list">
+                        {view === "lecons" ? <p className="admin-tool-muted"><strong>{module.title || "Module sans titre"}</strong> · {module.chapters.length} leçon(s)</p> : (
+                          <>
+                            <label>Titre du module<input value={module.title || ""} onChange={(event) => updateModule(module.id, { title: event.target.value })} maxLength={120} required /></label>
+                            <label>Présentation du module<textarea rows={2} value={module.description || ""} onChange={(event) => updateModule(module.id, { description: event.target.value })} maxLength={500} placeholder="Présente les notions et compétences abordées dans ce module." /></label>
+                          </>
+                        )}
+                        {view === "cours" && <p className="admin-tool-muted">{module.chapters.length} leçon(s) — à modifier dans « Gestion des leçons ».</p>}
+                        <div className="admin-chapter-list" hidden={view === "cours"}>
                           {module.chapters.map((chapter, chapterIndex) => (
                             <fieldset className="admin-chapter-card" key={chapter.id}>
                               <legend>Leçon {chapterIndex + 1}</legend>
@@ -298,11 +303,11 @@ function AdminTools({ section, courses, onSaveCourses }) {
                             </fieldset>
                           ))}
                         </div>
-                        <button className="admin-add-content-button" type="button" onClick={() => addChapter(module.id)}>+ Ajouter une leçon</button>
+                        {view !== "cours" && <button className="admin-add-content-button" type="button" onClick={() => addChapter(module.id)}>+ Ajouter une leçon</button>}
                       </section>
                     ))}
                   </div>
-                  <button className="admin-add-content-button" type="button" onClick={addModule}>+ Ajouter un module</button>
+                  {view !== "lecons" && <button className="admin-add-content-button" type="button" onClick={addModule}>+ Ajouter un module</button>}
                 </>
               ) : (
                 <>

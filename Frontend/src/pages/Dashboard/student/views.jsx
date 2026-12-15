@@ -19,6 +19,7 @@ import {
   PlayCircle,
   Sparkles,
   Trash2,
+  Radio,
 } from "lucide-react";
 import CohortBanner from "../../../components/cohorts/CohortBanner.jsx";
 import { getSiteSettings } from "../../../utils/adminSettings.js";
@@ -31,7 +32,7 @@ const fmtDate = (value) => new Date(value).toLocaleDateString("fr-FR", { day: "n
 const fmtShort = (value) => new Date(value).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 
-export const NOTICE_ICONS = { certificate: Award, quiz: ClipboardCheck, done: CheckCircle2, enroll: GraduationCap };
+export const NOTICE_ICONS = { certificate: Award, quiz: ClipboardCheck, done: CheckCircle2, enroll: GraduationCap, live: Radio };
 
 /* ── Briques communes ──────────────────────────────────────────────────── */
 function CourseTile({ course, children }) {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown as CohortChevron } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ChevronDown as CohortChevron, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Bell,
@@ -40,10 +40,18 @@ import { getAdminStatsApi, listEnrollmentsApi, listUsersApi } from "../../utils/
 import { BorderBeam } from "../../components/ui/border-beam-search.jsx";
 import { ThemeToggle } from "../../components/ui/theme-toggle.jsx";
 import AdminTools from "./AdminTools.jsx";
+import VideoSettings from "./VideoSettings.jsx";
 import AdminOverview from "./AdminOverview.jsx";
 import AdminStudents from "./AdminStudents.jsx";
 import AdminCohorts from "./AdminCohorts.jsx";
-import { COHORTS_CHANGED, COHORT_PAGES, cohortPageFromPath } from "./cohortPages.js";
+import { COHORTS_CHANGED } from "./cohortPages.js";
+import { ADMIN_NAV, adminPath, findGroup, resolveAdminRoute } from "./adminNav.js";
+import {
+  Announcements, AdminProfile, Assignments, ExportData, Exams, NotFoundAdmin, NotImplemented, Payments, Permissions, QuizResults,
+  ReportFormations, ReportStudents, Roles, SecurityLogs, StudentProfiles, StudentProgress, StudentsNew, TeacherCohortAssign, TeacherCourseAssign, TeacherFollowUp,
+} from "./AdminPages.jsx";
+import TeachersManager from "./TeachersManager.jsx";
+import AdminVideoSessions from "./AdminVideoSessions.jsx";
 import { getCohortStatsApi } from "../../utils/apiCohorts.js";
 import "./AdminDashboard.css";
 import "./AdminShell.css";
@@ -120,12 +128,21 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
   const location = useLocation();
   const [allCourses, setAllCourses] = useState(() => stampFirstSeen(getCatalogCourses({ includeUnpublished: true })));
-  const activeSection = location.pathname.replace(/^\/admin\/?/, "").split("/")[0] || "overview";
+  const route = resolveAdminRoute(location.pathname);
+  const activeSection = route.kind === "page" ? route.group : "";
+  const activePage = route.kind === "page" ? route.page : "";
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [cohortMenuOpen, setCohortMenuOpen] = useState(false);
+  // Rubriques déroulées (la rubrique de la page active l'est toujours) et mode réduit de la Sidebar.
+  const [openGroups, setOpenGroups] = useState(() => new Set());
+  const [narrow, setNarrow] = useState(() => window.matchMedia("(max-width: 900px)").matches);
+  useEffect(() => { const mq = window.matchMedia("(max-width: 900px)"); const on = (e) => setNarrow(e.matches); mq.addEventListener("change", on); return () => mq.removeEventListener("change", on); }, []);
+  const [collapsedPref, setCollapsed] = useState(() => { try { const v = localStorage.getItem("learnspace_admin_sidebar"); return v ? v === "collapsed" : window.innerWidth < 1180; } catch { return false; } });
+  // Sur mobile, la Sidebar est un menu latéral : le mode réduit ne s'applique pas.
+  const collapsed = collapsedPref && !narrow;
+  const toggleCollapsed = () => setCollapsed((value) => { const next = !value; try { localStorage.setItem("learnspace_admin_sidebar", next ? "collapsed" : "open"); } catch { /* stockage indisponible */ } return next; });
+  const toggleGroup = (id) => setOpenGroups((current) => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
   const [pendingCohortRequests, setPendingCohortRequests] = useState(0);
-  const cohortPage = cohortPageFromPath(location.pathname);
   const [isDark, setIsDark] = useState(() => { try { return localStorage.getItem("learnspace_admin_theme") === "dark"; } catch { return false; } });
   const toggleTheme = () => setIsDark((value) => { const next = !value; try { localStorage.setItem("learnspace_admin_theme", next ? "dark" : "light"); } catch { /* stockage indisponible */ } return next; });
   const [users, setUsers] = useState([]);
@@ -161,7 +178,7 @@ export default function AdminDashboard() {
     return () => { active = false; window.removeEventListener(COHORTS_CHANGED, refresh); };
   }, []);
   // Le menu reste ouvert tant qu'une de ses sous-pages est active.
-  useEffect(() => { if (activeSection === "cohorts") setCohortMenuOpen(true); }, [activeSection]);
+  useEffect(() => { if (activeSection) setOpenGroups((current) => (current.has(activeSection) ? current : new Set(current).add(activeSection))); }, [activeSection]);
 
   useEffect(() => {
     function close(event) {
@@ -190,44 +207,21 @@ export default function AdminDashboard() {
   const publishedCount = allCourses.filter((course) => course.isPublished !== false).length;
   const draftCount = allCourses.length - publishedCount;
   const moduleCount = allCourses.reduce((total, course) => total + (course.modules?.length || 0), 0);
-  const navigationGroups = [
-    { label: "Pilotage", items: [
-      { id: "overview", label: "Vue d’ensemble", icon: LayoutDashboard },
-      { id: "reports", label: "Rapports et statistiques", icon: ChartNoAxesCombined },
-      { id: "notifications", label: "Notifications", icon: Bell },
-    ] },
-    { label: "Utilisateurs", items: [
-      { id: "students", label: "Gestion des étudiants", icon: Users },
-      { id: "users", label: "Gestion des formateurs", icon: Presentation },
-      { id: "cohorts", label: "Gestion des cohortes", icon: UsersRound, children: COHORT_PAGES },
-      { id: "enrollments", label: "Gestion des inscriptions", icon: GraduationCap },
-    ] },
-    { label: "Contenus", items: [
-      { id: "formations", label: "Gestion des formations", icon: BookOpen },
-      { id: "courses", label: "Gestion des cours", icon: CirclePlay },
-      { id: "categories", label: "Gestion des catégories", icon: Layers3 },
-      { id: "quizzes", label: "Quiz et évaluations", icon: Brain },
-      { id: "certificates", label: "Gestion des certificats", icon: Check },
-    ] },
-    { label: "Administration", items: [
-      { id: "settings", label: "Paramètres", icon: Settings },
-      { id: "security", label: "Sécurité", icon: ShieldAlert },
-    ] },
-  ];
-  const navigationSections = navigationGroups.flatMap((group) => group.items).concat({ id: "modules", label: "Modules et chapitres", icon: ClipboardList });
-  const sectionTitles = Object.fromEntries(navigationSections.map(({ id, label }) => [id, label]));
-  const pageTitle = activeSection === "cohorts"
-    ? (COHORT_PAGES.find((p) => p.id === cohortPage)?.label || "Détails de la cohorte")
-    : sectionTitles[activeSection] || "Administration";
+  const group = findGroup(activeSection);
+  const pageTitle = route.kind === "notfound" ? "Page introuvable"
+    : activeSection === "overview" ? "Vue d’ensemble"
+    : activePage === "detail" ? "Détails de la cohorte"
+    : group?.pages.find((p) => p.id === activePage)?.label || "Administration";
+  const navigationSections = ADMIN_NAV.flatMap((g) => g.pages.map((p) => ({ id: `${g.id}-${p.id}`, label: p.label, to: adminPath(g.id, p.id) })));
 
   const searchResults = useMemo(() => {
     const q = globalQuery.trim().toLocaleLowerCase("fr");
     if (q.length < 2) return [];
     const has = (text) => String(text || "").toLocaleLowerCase("fr").includes(q);
     return [
-      ...allCourses.filter((c) => has(c.title) || has(c.category) || has(c.instructor)).slice(0, 4).map((c) => ({ key: `c-${c.id}`, label: c.title, hint: "Formation", to: "/admin/formations" })),
-      ...users.filter((u) => has(u.name) || has(u.email)).slice(0, 4).map((u) => ({ key: `u-${u.id}`, label: u.name, hint: u.role === "TEACHER" ? "Formateur" : u.role === "STUDENT" ? "Étudiant" : "Administrateur", to: u.role === "TEACHER" ? "/admin/users" : "/admin/students" })),
-      ...navigationSections.filter((n) => has(n.label)).slice(0, 3).map((n) => ({ key: `n-${n.id}`, label: n.label, hint: "Page", to: n.id === "overview" ? "/admin" : `/admin/${n.id}` })),
+      ...allCourses.filter((c) => has(c.title) || has(c.category) || has(c.instructor)).slice(0, 4).map((c) => ({ key: `c-${c.id}`, label: c.title, hint: "Formation", to: "/admin/formations/liste" })),
+      ...users.filter((u) => has(u.name) || has(u.email)).slice(0, 4).map((u) => ({ key: `u-${u.id}`, label: u.name, hint: u.role === "TEACHER" ? "Formateur" : u.role === "STUDENT" ? "Étudiant" : "Administrateur", to: u.role === "TEACHER" ? "/admin/teachers/liste" : "/admin/students/liste" })),
+      ...navigationSections.filter((n) => has(n.label)).slice(0, 3).map((n) => ({ key: `n-${n.id}`, label: n.label, hint: "Page", to: n.to })),
     ];
   }, [globalQuery, allCourses, users]);
 
@@ -236,11 +230,11 @@ export default function AdminDashboard() {
     const recent = (value) => (value ? new Date(value).getTime() : 0) >= weekAgo;
     const list = [];
     const drafts = allCourses.filter((c) => c.isPublished === false).length;
-    if (drafts) list.push({ key: "drafts", text: `${drafts} formation(s) en brouillon à publier`, to: "/admin/formations" });
+    if (drafts) list.push({ key: "drafts", text: `${drafts} formation(s) en brouillon à publier`, to: "/admin/formations/liste" });
     const newUsers = users.filter((u) => recent(u.created_at)).length;
-    if (newUsers) list.push({ key: "users", text: `${newUsers} nouvel(s) utilisateur(s) cette semaine`, to: "/admin/students" });
+    if (newUsers) list.push({ key: "users", text: `${newUsers} nouvel(s) utilisateur(s) cette semaine`, to: "/admin/students/nouveaux" });
     const newEnrollments = enrollments.filter((e) => recent(e.enrolled_at)).length;
-    if (newEnrollments) list.push({ key: "enr", text: `${newEnrollments} nouvelle(s) inscription(s) cette semaine`, to: "/admin/enrollments" });
+    if (newEnrollments) list.push({ key: "enr", text: `${newEnrollments} nouvelle(s) inscription(s) cette semaine`, to: "/admin/formations/inscriptions" });
     return list;
   }, [allCourses, users, enrollments]);
 
@@ -402,69 +396,129 @@ export default function AdminDashboard() {
     setForm((current) => ({ ...current, image: "" }));
   }
 
+  const tools = (section, view) => <AdminTools section={section} view={view} courses={allCourses} onSaveCourses={persistCourses} />;
+  const soon = (title, missing, available) => <NotImplemented title={title} missing={missing} available={available} />;
+  function renderPage() {
+    const key = `${activeSection}/${activePage}`;
+    switch (key) {
+      // Cohortes (toutes les sous-pages sont gérées par AdminCohorts d'après l'URL)
+      case "cohorts/liste": case "cohorts/creer": case "cohorts/demandes": case "cohorts/etudiants":
+      case "cohorts/calendrier": case "cohorts/archivees": case "cohorts/statistiques": case "cohorts/detail":
+        return <AdminCohorts users={users} courses={allCourses} />;
+      case "cohorts/seances-video": return <AdminVideoSessions />;
+      // Formations
+      case "formations/categories": return tools("categories");
+      case "formations/cours": return tools("modules", "cours");
+      case "formations/lecons": return tools("modules", "lecons");
+      case "formations/inscriptions": return tools("enrollments");
+      // Étudiants
+      case "students/liste": return <AdminStudents users={users} enrollments={enrollments} serverError={serverError} loading={loadingData} />;
+      case "students/nouveaux": return <StudentsNew users={users} />;
+      case "students/profils": return <StudentProfiles users={users} enrollments={enrollments} />;
+      case "students/progression": return <StudentProgress users={users} enrollments={enrollments} />;
+      case "students/resultats": return <QuizResults variant="students" />;
+      // Formateurs
+      case "teachers/liste": return <section className="admin-tools"><TeachersManager view="list" /></section>;
+      case "teachers/ajouter": return <section className="admin-tools"><TeachersManager view="add" /></section>;
+      case "teachers/formations": return <TeacherCourseAssign users={users} courses={allCourses} onSaveCourses={persistCourses} />;
+      case "teachers/cohortes": return <TeacherCohortAssign users={users} />;
+      case "teachers/suivi": return <TeacherFollowUp users={users} courses={allCourses} />;
+      // Évaluations
+      case "evaluations/quiz": return tools("quizzes");
+      case "evaluations/devoirs": return <Assignments />;
+      case "evaluations/examens": return <Exams />;
+      case "evaluations/resultats": return <QuizResults variant="evaluations" />;
+      case "evaluations/corrections": return soon("Corrections et évaluations", "Les étudiants ne peuvent pas encore rendre de devoir : il n’existe ni dépôt de travaux, ni notation manuelle, ni commentaires de correction.", "Déjà disponible : les quiz sont corrigés automatiquement et leurs résultats sont consultables dans « Résultats ».");
+      case "evaluations/certificats": return tools("certificates");
+      // Finance
+      case "finance/paiements": return <Payments mode="paiements" />;
+      case "finance/transactions": return <Payments mode="transactions" />;
+      case "finance/historique": return <Payments mode="historique" />;
+      case "finance/rapports": return <Payments mode="rapports" />;
+      case "finance/factures": return soon("Factures", "Aucune facture n’est générée : il n’existe ni numérotation, ni modèle de facture, ni envoi par e-mail.", "Les paiements enregistrés sont consultables dans « Paiements » et « Transactions ».");
+      // Communication
+      case "communication/annonces": return <Announcements />;
+      case "communication/notifications": return tools("notifications");
+      case "communication/messages": return soon("Messages", "La plateforme n’a pas de messagerie interne : aucun envoi ni boîte de réception n’est disponible.", "Pour informer un groupe, publie une annonce dans une cohorte.");
+      case "communication/etudiants": return soon("Communications avec les étudiants", "L’envoi d’e-mails ou de messages directs aux étudiants n’est pas encore possible.", "Les étudiants d’une cohorte reçoivent déjà les annonces publiées dans « Annonces ».");
+      case "communication/formateurs": return soon("Communications avec les formateurs", "L’envoi d’e-mails ou de messages directs aux formateurs n’est pas encore possible.", "Les formateurs d’une cohorte voient les annonces publiées dans « Annonces ».");
+      // Rapports
+      case "reports/generales": return tools("reports");
+      case "reports/formations": return <ReportFormations courses={allCourses} enrollments={enrollments} />;
+      case "reports/cohortes": return <AdminCohorts users={users} courses={allCourses} forcePage="statistiques" />;
+      case "reports/etudiants": return <ReportStudents users={users} enrollments={enrollments} />;
+      case "reports/formateurs": return <TeacherFollowUp users={users} courses={allCourses} title="Rapports des formateurs" />;
+      case "reports/export": return <ExportData users={users} courses={allCourses} enrollments={enrollments} />;
+      // Paramètres
+      case "settings/profil": return <AdminProfile />;
+      case "settings/generaux": return tools("settings");
+      case "settings/roles": return <Roles users={users} />;
+      case "settings/permissions": return <Permissions />;
+      case "settings/configuration": return tools("security");
+      case "settings/journaux": return <SecurityLogs />;
+      case "settings/video": return <VideoSettings />;
+      default: return <NotFoundAdmin />;
+    }
+  }
+
   const initials = (user?.name || "Admin").split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
   return (
-    <main className="admin-dashboard" data-theme={isDark ? "dark" : "light"}>
+    <main className={`admin-dashboard ${collapsed ? "has-collapsed-sidebar" : ""}`} data-theme={isDark ? "dark" : "light"}>
       {sidebarOpen && <button className="admin-sidebar-overlay" type="button" onClick={() => setSidebarOpen(false)} aria-label="Fermer le menu" />}
-      <aside className={`admin-sidebar ${sidebarOpen ? "is-open" : ""}`}>
+      <aside className={`admin-sidebar ${sidebarOpen ? "is-open" : ""} ${collapsed ? "is-collapsed" : ""}`}>
         <Link className="admin-sidebar-brand" to="/">
           <span className="admin-logo-mark" aria-hidden="true" />
           <span className="admin-brand-text">Zion Académie<small>Administration</small></span>
         </Link>
         <nav className="admin-sidebar-nav" aria-label="Navigation administrateur">
-          {navigationGroups.map((group) => (
-            <div className="admin-nav-group" key={group.label}>
-              <span className="admin-nav-label">{group.label}</span>
-              {group.items.map(({ id, label, icon: Icon, children }) => children ? (
-                <div className={`admin-nav-parent ${cohortMenuOpen ? "is-open" : ""}`} key={id}>
-                  <button
-                    type="button"
-                    className={`admin-nav-link admin-nav-toggle ${activeSection === id ? "is-active" : ""}`}
-                    onClick={() => setCohortMenuOpen((open) => !open)}
-                    aria-expanded={cohortMenuOpen}
-                    aria-controls="admin-cohorts-submenu"
-                  >
-                    <Icon size={17} /><span>{label}</span>
-                    {pendingCohortRequests > 0 && !cohortMenuOpen && <em className="admin-nav-badge" aria-label={`${pendingCohortRequests} demande(s) en attente`}>{pendingCohortRequests}</em>}
-                    <CohortChevron size={15} className="admin-nav-chevron" aria-hidden="true" />
-                  </button>
-                  {cohortMenuOpen && (
-                    <div className="admin-nav-sub" id="admin-cohorts-submenu">
-                      {children.map(({ id: subId, label: subLabel, icon: SubIcon }) => (
-                        <Link
-                          key={subId}
-                          className={`admin-nav-link admin-nav-sublink ${activeSection === id && cohortPage === subId ? "is-active" : ""}`}
-                          to={`/admin/${id}/${subId}`}
-                          aria-current={activeSection === id && cohortPage === subId ? "page" : undefined}
-                          onClick={() => setSidebarOpen(false)}
-                        >
-                          <SubIcon size={15} /><span>{subLabel}</span>
-                          {subId === "demandes" && pendingCohortRequests > 0 && <em className="admin-nav-badge" aria-label={`${pendingCohortRequests} en attente`}>{pendingCohortRequests}</em>}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <Link
-                  className={`admin-nav-link ${activeSection === id || (id === "courses" && activeSection === "modules") ? "is-active" : ""}`}
-                  to={id === "overview" ? "/admin" : `/admin/${id}`}
-                  onClick={() => setSidebarOpen(false)}
-                  key={id}
-                >
+          {ADMIN_NAV.map((item) => {
+            const { id, label, icon: Icon, pages } = item;
+            const single = pages.length === 1;
+            const isActive = activeSection === id;
+            const open = openGroups.has(id) && !collapsed;
+            const badge = id === "cohorts" ? pendingCohortRequests : id === "communication" ? notifications.length : 0;
+            const pageBadge = (pageId) => (id === "cohorts" && pageId === "demandes" ? pendingCohortRequests : id === "communication" && pageId === "notifications" ? notifications.length : 0);
+            const firstPath = adminPath(id, pages[0].id);
+            if (single || collapsed) {
+              return (
+                <Link key={id} className={`admin-nav-link ${isActive ? "is-active" : ""}`} to={firstPath} title={label} aria-label={label} aria-current={isActive ? "page" : undefined} onClick={() => setSidebarOpen(false)}>
                   <Icon size={17} /><span>{label}</span>
+                  {badge > 0 && <em className="admin-nav-badge" aria-label={`${badge} en attente`}>{badge}</em>}
                 </Link>
-              ))}
-            </div>
-          ))}
+              );
+            }
+            return (
+              <div className={`admin-nav-parent ${open ? "is-open" : ""}`} key={id}>
+                <button type="button" className={`admin-nav-link admin-nav-toggle ${isActive ? "is-active" : ""}`} onClick={() => toggleGroup(id)} aria-expanded={open} aria-controls={`admin-sub-${id}`}>
+                  <Icon size={17} /><span>{label}</span>
+                  {badge > 0 && !open && <em className="admin-nav-badge" aria-label={`${badge} en attente`}>{badge}</em>}
+                  <CohortChevron size={15} className="admin-nav-chevron" aria-hidden="true" />
+                </button>
+                <div className="admin-nav-sub" id={`admin-sub-${id}`} hidden={!open}>
+                  {pages.map(({ id: subId, label: subLabel }) => {
+                    const current = isActive && activePage === subId;
+                    return (
+                      <Link key={subId} className={`admin-nav-link admin-nav-sublink ${current ? "is-active" : ""}`} to={adminPath(id, subId)} aria-current={current ? "page" : undefined} onClick={() => setSidebarOpen(false)}>
+                        <span>{subLabel}</span>
+                        {pageBadge(subId) > 0 && <em className="admin-nav-badge" aria-label={`${pageBadge(subId)} en attente`}>{pageBadge(subId)}</em>}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
           <div className="admin-nav-group">
             <span className="admin-nav-label">Accès au site</span>
             <Link className="admin-nav-link" to="/"><House size={17} /><span>Accueil</span></Link>
             <Link className="admin-nav-link" to="/formations"><GraduationCap size={17} /><span>Catalogue public</span></Link>
           </div>
         </nav>
-        <button type="button" className="admin-logout-link" onClick={handleLogout}>
+        <button type="button" className="admin-collapse-toggle" onClick={toggleCollapsed} aria-label={collapsed ? "Déplier la barre latérale" : "Réduire la barre latérale"} title={collapsed ? "Déplier" : "Réduire"}>
+          {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}<span>Réduire le menu</span>
+        </button>
+        <button type="button" className="admin-logout-link" onClick={handleLogout} title="Déconnexion">
           <LogOut size={17} /><span>Déconnexion</span>
         </button>
       </aside>
@@ -512,7 +566,7 @@ export default function AdminDashboard() {
                 {notifications.length ? notifications.map((item) => (
                   <Link key={item.key} to={item.to} onClick={() => setNotifOpen(false)}>{item.text}</Link>
                 )) : <p>Rien de nouveau pour le moment.</p>}
-                <Link className="admin-notif-all" to="/admin/notifications" onClick={() => setNotifOpen(false)}>Voir la page Notifications</Link>
+                <Link className="admin-notif-all" to="/admin/communication/notifications" onClick={() => setNotifOpen(false)}>Voir la page Notifications</Link>
               </div>
             )}
           </div>
@@ -526,28 +580,28 @@ export default function AdminDashboard() {
           <section className="admin-heading">
             <div>
               <h1>{pageTitle}</h1>
-              <p>{activeSection === "overview" ? "Indicateurs et activité de la plateforme en un coup d’œil." : activeSection === "cohorts" ? "Gestion des cohortes : groupes, demandes, étudiants, calendrier et statistiques." : `Section « ${pageTitle} ».`}</p>
+              <p>{activeSection === "overview" ? "Indicateurs et activité de la plateforme en un coup d’œil." : group && group.pages.length > 1 ? `${group.label}` : `Section « ${pageTitle} ».`}</p>
             </div>
             {activeSection === "overview" ? (
               <button type="button" className="admin-create-button" onClick={() => navigate("/admin/formations")}>
                 <BookOpen size={17} /> Gérer les formations
               </button>
             ) : activeSection === "formations" ? (
-              <button type="button" className="admin-create-button" onClick={beginCreate}>
+              <button type="button" className="admin-create-button" onClick={() => { beginCreate(); navigate("/admin/formations/creer"); }}>
                 <Plus size={17} /> Nouvelle formation
               </button>
             ) : null}
           </section>
 
-        {activeSection === "overview" ? (
+        {route.kind === "redirect" ? (
+          <Navigate to={route.to} replace />
+        ) : route.kind === "notfound" ? (
+          <NotFoundAdmin />
+        ) : activeSection === "overview" ? (
           <AdminOverview stats={stats} courses={allCourses} users={users} enrollments={enrollments} serverError={serverError} loading={loadingData} />
-        ) : activeSection === "cohorts" ? (
-          <AdminCohorts users={users} courses={allCourses} />
-        ) : activeSection === "students" ? (
-          <AdminStudents users={users} enrollments={enrollments} serverError={serverError} loading={loadingData} />
-        ) : activeSection === "formations" ? (
-        <div className="admin-workspace">
-          <section className="admin-catalog">
+        ) : activeSection === "formations" && (activePage === "liste" || activePage === "creer") ? (
+        <div className="admin-workspace is-single">
+          {activePage === "liste" && <section className="admin-catalog">
             <div className="admin-section-heading">
               <div><h2>Catalogue</h2><p>{filteredCourses.length} formation(s)</p></div>
               <label className="admin-search">
@@ -578,7 +632,7 @@ export default function AdminDashboard() {
                       <button type="button" onClick={() => togglePublished(course)} aria-label={course.isPublished === false ? `Publier ${course.title}` : `Dépublier ${course.title}`}>
                         {course.isPublished === false ? <Eye size={16} /> : <EyeOff size={16} />}
                       </button>
-                      <button type="button" onClick={() => beginEdit(course)} aria-label={`Modifier ${course.title}`}><Pencil size={16} /></button>
+                      <button type="button" onClick={() => { beginEdit(course); navigate("/admin/formations/creer"); }} aria-label={`Modifier ${course.title}`}><Pencil size={16} /></button>
                       <button type="button" onClick={() => deleteCourse(course)} aria-label={`Supprimer ${course.title}`}><Trash2 size={16} /></button>
                     </div>
                   </article>
@@ -587,9 +641,9 @@ export default function AdminDashboard() {
             ) : (
               <div className="admin-empty"><Users size={22} /><strong>Aucune formation trouvée</strong><span>Modifie la recherche ou crée une formation.</span></div>
             )}
-          </section>
+          </section>}
 
-          <section className="admin-editor">
+          {activePage === "creer" && <section className="admin-editor">
             <header className="admin-editor-heading">
               <div><span className="admin-eyebrow">{editingId ? "MODIFICATION" : "NOUVEAU CONTENU"}</span><h2>{editingId ? "Modifier la formation" : "Créer une formation"}</h2></div>
               <button type="button" onClick={beginCreate} aria-label="Effacer le formulaire"><X size={17} /></button>
@@ -658,10 +712,10 @@ export default function AdminDashboard() {
               {!editingId && <p className="admin-draft-hint">La nouvelle formation sera créée comme brouillon avec un module d’introduction. Tu pourras la publier depuis le catalogue.</p>}
               <button type="submit" className="admin-save-button"><Check size={16} /> {editingId ? "Enregistrer les modifications" : "Créer le brouillon"}</button>
             </form>
-          </section>
+          </section>}
         </div>
         ) : (
-          <AdminTools section={activeSection === "courses" ? "modules" : activeSection} courses={allCourses} onSaveCourses={persistCourses} />
+          renderPage()
         )}
         <footer className="admin-footer">Zion Académie · Administration</footer>
       </div>

@@ -9,11 +9,13 @@ import {
   createSessionApi,
   deleteAnnouncementApi,
   deleteResourceApi,
+  cancelSessionApi,
   deleteSessionApi,
   getCohortApi,
   removeCohortStudentApi,
   setCohortProgressApi,
 } from "../../utils/apiCohorts.js";
+import { endMeetingApi, getJoinLinkApi, getRecordingsApi, listAvailableVideoPlatformsApi, startMeetingApi, syncMeetingApi } from "../../utils/apiVideo.js";
 import {
   Bar, CohortCover, EnrollBadge, JOIN_MODE_LABELS, Person, RESOURCE_TYPES, SESSION_TYPES, StatusBadge, TypeBadge,
   fmtPrice, teachersLabel,
@@ -29,7 +31,7 @@ const TABS = [
   { id: "ressources", label: "Cours et devoirs" },
 ];
 
-const emptySession = { title: "", description: "", type: "live", session_date: "", start_time: "", end_time: "", video_url: "" };
+const emptySession = { title: "", description: "", type: "live", session_date: "", start_time: "", end_time: "", video_url: "", video_platform: "" };
 const emptyAnnouncement = { title: "", content: "" };
 const emptyResource = { type: "cours", title: "", description: "", url: "", due_date: "" };
 
@@ -302,20 +304,59 @@ function StudentsManager({ detail, role, candidates, act }) {
 
 /* ---------- Séances ---------- */
 
-function SessionItem({ session, onDelete }) {
+const VIDEO_STATUS = { scheduled: "Programmée", live: "En cours", ended: "Terminée" };
+
+function SessionItem({ session, canManage, onDelete, onCancel, act }) {
+  const [recordings, setRecordings] = useState(null);
+  const [recError, setRecError] = useState("");
+  const hasMeeting = Boolean(session.video_platform);
+  const cancelled = Boolean(session.cancelled_at);
+  const ended = session.video_status === "ended" || cancelled;
+
+  // La fenêtre est ouverte immédiatement (clic utilisateur) puis redirigée vers le lien personnel renvoyé par l'API.
+  const open = (fetchLink, success) => {
+    const win = window.open("", "_blank");
+    return act(async () => {
+      try {
+        const { url } = await fetchLink(session.id);
+        if (win) { win.opener = null; win.location.href = url; } else window.location.href = url;
+      } catch (e) { if (win) win.close(); throw e; }
+    }, success);
+  };
+  const loadRecordings = async () => {
+    setRecError(""); setRecordings(null);
+    try { setRecordings((await getRecordingsApi(session.id)).recordings); } catch (e) { setRecError(e.message); }
+  };
+
   return (
     <div className="co-item">
       <div className="co-item-head">
         <h4>{session.title}</h4>
         <span className="co-badge">{SESSION_TYPES[session.type] || session.type}</span>
+        {cancelled ? <span className="co-badge is-annulee">Annulée</span> : hasMeeting && <span className="co-badge">{VIDEO_STATUS[session.video_status] || session.video_status}</span>}
       </div>
       <div className="co-item-meta">
         <span><CalendarDays size={13} aria-hidden="true" /> {fmtLongDate(session.session_date)}</span>
         {session.start_time && <span>{session.start_time}{session.end_time ? ` – ${session.end_time}` : ""}</span>}
-        {session.video_url && <a className="co-btn is-small" href={session.video_url} target="_blank" rel="noopener noreferrer"><Video size={13} aria-hidden="true" /> Rejoindre</a>}
+        {!hasMeeting && session.video_url && <a className="co-btn is-small" href={session.video_url} target="_blank" rel="noopener noreferrer"><Video size={13} aria-hidden="true" /> Rejoindre</a>}
+        {hasMeeting && !ended && !canManage && <button className="co-btn is-small" type="button" onClick={() => open(getJoinLinkApi)}><Video size={13} aria-hidden="true" /> Rejoindre</button>}
+        {hasMeeting && canManage && !cancelled && <button className="co-btn is-small" type="button" onClick={() => open(startMeetingApi, "Séance démarrée.")}><Video size={13} aria-hidden="true" /> {session.video_status === "live" ? "Rejoindre (modérateur)" : "Démarrer"}</button>}
+        {hasMeeting && canManage && !ended && <button className="co-btn is-small" type="button" onClick={() => window.confirm("Terminer la séance pour tous les participants ?") && act(() => endMeetingApi(session.id), "Séance terminée.")}>Terminer</button>}
+        {hasMeeting && canManage && <button className="co-btn is-small" type="button" onClick={() => act(() => syncMeetingApi(session.id), "Statut synchronisé.")}>Synchroniser</button>}
+        {hasMeeting && <button className="co-btn is-small" type="button" onClick={loadRecordings}>Enregistrements</button>}
+        {onCancel && !cancelled && session.session_date >= todayIso() && <button className="co-btn is-small" type="button" onClick={() => window.confirm("Annuler cette séance ? Les étudiants seront prévenus.") && onCancel()}>Annuler la séance</button>}
         {onDelete && <button className="co-btn is-small is-danger" type="button" onClick={onDelete}><Trash2 size={13} aria-hidden="true" /> Supprimer</button>}
       </div>
       {session.description && <p>{session.description}</p>}
+      {recError && <p className="co-alert is-error" role="alert">{recError}</p>}
+      {recordings && (
+        <ul className="co-muted">
+          {recordings.map((r) => (
+            <li key={r.id}>{r.started_at ? new Date(r.started_at).toLocaleString("fr-FR") : "Enregistrement"} — {r.state}
+              {r.playback.map((f) => <Fragment key={f.url}> · <a href={f.url} target="_blank" rel="noopener noreferrer">{f.type || "Voir"}</a></Fragment>)}</li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -324,18 +365,23 @@ function Sessions({ detail, canManage, act }) {
   const { cohort, sessions } = detail;
   const [form, setForm] = useState(emptySession);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const [platforms, setPlatforms] = useState({ platforms: [], default: null });
+  useEffect(() => {
+    if (!canManage) return;
+    listAvailableVideoPlatformsApi().then((r) => { setPlatforms(r); setForm((f) => (f.video_platform ? f : { ...f, video_platform: r.default || "" })); }).catch(() => {});
+  }, [canManage]);
   const today = todayIso();
   const upcoming = sessions.filter((s) => s.session_date >= today);
   const past = sessions.filter((s) => s.session_date < today).reverse();
 
   const submit = async (e) => {
     e.preventDefault();
-    if (await act(() => createSessionApi(cohort.id, form), "Séance programmée.")) setForm(emptySession);
+    if (await act(() => createSessionApi(cohort.id, form), "Séance programmée.")) setForm({ ...emptySession, video_platform: platforms.default || "" });
   };
   const group = (list) => list.map((s, i) => (
     <div key={s.id} style={{ display: "grid", gap: 8 }}>
       {(i === 0 || list[i - 1].session_date !== s.session_date) && <p className="co-day">{fmtLongDate(s.session_date)}</p>}
-      <SessionItem session={s} onDelete={canManage ? () => window.confirm("Supprimer cette séance ?") && act(() => deleteSessionApi(cohort.id, s.id), "Séance supprimée.") : null} />
+      <SessionItem session={s} canManage={canManage} act={act} onCancel={canManage ? () => act(() => cancelSessionApi(cohort.id, s.id), "Séance annulée.") : null} onDelete={canManage ? () => window.confirm("Supprimer cette séance ?") && act(() => deleteSessionApi(cohort.id, s.id), "Séance supprimée.") : null} />
     </div>
   ));
 
@@ -356,7 +402,15 @@ function Sessions({ detail, canManage, act }) {
               <label className="co-field"><span>Début</span><input type="time" value={form.start_time} onChange={set("start_time")} /></label>
               <label className="co-field"><span>Fin</span><input type="time" value={form.end_time} onChange={set("end_time")} /></label>
             </div>
-            <label className="co-field is-wide"><span>Lien de visioconférence</span><input type="url" value={form.video_url} onChange={set("video_url")} placeholder="https://…" /></label>
+            <label className="co-field is-wide"><span>Plateforme de visioconférence</span>
+              <select value={form.video_platform} onChange={set("video_platform")}>
+                {platforms.platforms.map((p) => <option key={p.platform} value={p.platform}>{p.label} — réunion créée automatiquement</option>)}
+                <option value="">Aucune</option>
+                <option value="external">Lien externe (saisi à la main)</option>
+              </select>
+              {!platforms.platforms.length && <small className="co-muted">Aucune plateforme n’est configurée : « Configuration requise » dans Admin › Paramètres › Paramètres des plateformes vidéo.</small>}
+            </label>
+            {form.video_platform === "external" && <label className="co-field is-wide"><span>Lien de visioconférence</span><input type="url" value={form.video_url} onChange={set("video_url")} placeholder="https://…" /></label>}
             <label className="co-field is-wide"><span>Description</span><textarea value={form.description} onChange={set("description")} maxLength={3000} /></label>
             <div className="co-actions is-wide"><button className="co-btn is-primary" type="submit"><Plus size={15} aria-hidden="true" /> Programmer</button></div>
           </form>

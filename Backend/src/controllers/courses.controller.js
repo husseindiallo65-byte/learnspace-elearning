@@ -1,9 +1,16 @@
 const { query } = require('../config/database');
 const redisClient = require('../config/redis');
+const { normalizeRole } = require('../config/roles');
+
+const isStaff = (user) => ['admin', 'teacher'].includes(normalizeRole(user?.role));
+const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : null);
+const LEVELS = ['Débutant', 'Intermédiaire', 'Avancé', 'beginner', 'intermediate', 'advanced'];
 
 const getCourses = async (req, reply) => {
   try {
-    const cacheKey = 'courses:all';
+    // Le public ne voit que les formations publiées ; les brouillons sont réservés au personnel (cache séparé).
+    const staff = isStaff(req.user);
+    const cacheKey = staff ? 'courses:all' : 'courses:public';
     if (redisClient.isReady) {
       const cached = await redisClient.get(cacheKey);
       if (cached) {
@@ -16,6 +23,7 @@ const getCourses = async (req, reply) => {
       FROM courses c
       LEFT JOIN categories cat ON c.category_id = cat.id
       LEFT JOIN users u ON c.teacher_id = u.id
+      ${staff ? '' : 'WHERE c.published IS NOT FALSE'}
       ORDER BY c.created_at DESC
     `);
 
@@ -33,7 +41,7 @@ const getCourses = async (req, reply) => {
 const getCourseBySlugOrId = async (req, reply) => {
   try {
     const { identifier } = req.params;
-    const isNum = !isNaN(identifier);
+    const isNum = /^\d{1,10}$/.test(identifier);
 
     const courseQuery = isNum
       ? 'SELECT c.*, cat.name as category_name, u.name as teacher_name FROM courses c LEFT JOIN categories cat ON c.category_id = cat.id LEFT JOIN users u ON c.teacher_id = u.id WHERE c.id = $1'
@@ -45,6 +53,10 @@ const getCourseBySlugOrId = async (req, reply) => {
     }
 
     const course = courseRes.rows[0];
+    // Brouillon : visible uniquement par l'administrateur et par le formateur propriétaire.
+    if (course.published === false && !(normalizeRole(req.user?.role) === 'admin' || (isStaff(req.user) && course.teacher_id === req.user.id))) {
+      return reply.code(404).send({ error: 'Cours non trouvé.' });
+    }
 
     // Fetch modules & lessons
     const modulesRes = await query(
@@ -72,17 +84,26 @@ const getCourseBySlugOrId = async (req, reply) => {
 
 const createCourse = async (req, reply) => {
   try {
-    const { title, slug, description, level, category_id, price, image } = req.body;
+    const b = req.body || {};
+    const title = text(b.title, 200);
+    const slug = text(b.slug, 120);
+    const { description, level, category_id, image } = b;
+    const price = Number(b.price || 0);
     const teacher_id = req.user.id;
 
     if (!title || !slug) {
       return reply.code(400).send({ error: 'Titre et slug sont obligatoires.' });
     }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return reply.code(400).send({ error: 'Slug invalide (lettres minuscules, chiffres et tirets).' });
+    if (!Number.isFinite(price) || price < 0 || price > 100000) return reply.code(400).send({ error: 'Prix invalide.' });
+    if (level != null && !LEVELS.includes(level)) return reply.code(400).send({ error: 'Niveau invalide.' });
+    if (category_id != null && !Number.isInteger(category_id)) return reply.code(400).send({ error: 'Catégorie invalide.' });
+    if (image != null && (typeof image !== 'string' || image.length > 2000 || !/^(https?:\/\/|\/)/i.test(image))) return reply.code(400).send({ error: 'Image invalide (URL http(s) requise).' });
 
     const result = await query(
       `INSERT INTO courses (title, slug, description, level, category_id, teacher_id, price, image)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
-      [title, slug, description, level, category_id, teacher_id, price || 0, image]
+      [title, slug, text(description, 5000), level ?? null, category_id ?? null, teacher_id, price, image ?? null]
     );
 
     if (redisClient.isReady) {
@@ -99,7 +120,23 @@ const createCourse = async (req, reply) => {
 const updateCourse = async (req, reply) => {
   try {
     const { id } = req.params;
-    const { title, description, level, price, published, image } = req.body;
+    const b = req.body || {};
+    const title = b.title == null ? null : text(b.title, 200);
+    const description = b.description == null ? null : text(b.description, 5000);
+    const { level, published, image } = b;
+    const price = b.price == null ? null : Number(b.price);
+    if (b.title != null && !title) return reply.code(400).send({ error: 'Titre invalide.' });
+    if (price !== null && (!Number.isFinite(price) || price < 0 || price > 100000)) return reply.code(400).send({ error: 'Prix invalide.' });
+    if (level != null && !LEVELS.includes(level)) return reply.code(400).send({ error: 'Niveau invalide.' });
+    if (published != null && typeof published !== 'boolean') return reply.code(400).send({ error: 'Statut de publication invalide.' });
+    if (image != null && (typeof image !== 'string' || image.length > 2000 || !/^(https?:\/\/|\/)/i.test(image))) return reply.code(400).send({ error: 'Image invalide (URL http(s) requise).' });
+
+    // Un formateur ne peut modifier que SES formations ; l'administrateur peut tout modifier.
+    if (normalizeRole(req.user.role) !== 'admin') {
+      const owner = await query('SELECT teacher_id FROM courses WHERE id = $1', [id]);
+      if (!owner.rows.length) return reply.code(404).send({ error: 'Cours non trouvé.' });
+      if (owner.rows[0].teacher_id !== req.user.id) return reply.code(403).send({ error: 'Accès refusé. Cette formation ne vous est pas attribuée.' });
+    }
 
     const result = await query(
       `UPDATE courses SET

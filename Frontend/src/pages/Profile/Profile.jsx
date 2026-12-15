@@ -10,6 +10,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { getProfile, saveProfile } from "../../utils/storage.js";
+import PasswordPanel from "../../components/PasswordPanel.jsx";
 
 export default function Profile() {
   const [profile, setProfile] = useState(getProfile());
@@ -128,6 +129,7 @@ export default function Profile() {
             </div>
             {message && <p className="success-message profile-success-message" role="status">{message}</p>}
           </form>
+          <PasswordPanel />
         </div>
       </div>
     </section>

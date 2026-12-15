@@ -20,11 +20,14 @@ const getEnrollments = async (req, reply) => {
 const enrollCourse = async (req, reply) => {
   try {
     const userId = req.user.id;
-    const { course_id } = req.body;
+    const course_id = Number(req.body?.course_id);
 
-    if (!course_id) {
+    if (!Number.isInteger(course_id) || course_id <= 0) {
       return reply.code(400).send({ error: 'ID du cours requis.' });
     }
+    // Le cours doit exister et être publié (les brouillons ne sont pas ouverts à l'inscription).
+    const course = await query('SELECT id FROM courses WHERE id = $1 AND published IS NOT FALSE', [course_id]);
+    if (!course.rows.length) return reply.code(404).send({ error: 'Cours introuvable.' });
 
     const existing = await query(
       'SELECT id FROM enrollments WHERE user_id = $1 AND course_id = $2',

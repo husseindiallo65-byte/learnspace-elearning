@@ -2,6 +2,9 @@ const fs = require('fs');
 const path = require('path');
 const { query, pool } = require('../config/database');
 const { normalizeRole } = require('../config/roles');
+const videoManager = require('../services/video/VideoConferenceManager');
+const { VideoError } = require('../services/video/errors');
+const { notifyCohort } = require('../services/notifications');
 
 const TYPES = ['fixed', 'permanent'];
 const STATUSES = ['brouillon', 'ouverte', 'en_cours', 'terminee', 'archivee'];
@@ -79,6 +82,7 @@ const refreshStates = async () => {
 };
 
 const send = (reply, error, label) => {
+  if (error instanceof VideoError) return reply.code(error.status).send({ error: error.message, code: error.videoCode });
   if (error instanceof HttpError) return reply.code(error.code).send({ error: error.message });
   if (error && error.code === '23505') return reply.code(409).send({ error: 'Cet élément existe déjà.' });
   if (error && ['23514', '22007', '22008', '22P02'].includes(error.code)) {
@@ -155,7 +159,7 @@ const nextSessionsFor = async (cohortIds) => {
   if (!cohortIds.length) return map;
   const res = await query(
     `SELECT cohort_id, id, title, type, to_char(session_date, 'YYYY-MM-DD') AS session_date,
-            to_char(start_time, 'HH24:MI') AS start_time, to_char(end_time, 'HH24:MI') AS end_time
+            to_char(start_time, 'HH24:MI') AS start_time, to_char(end_time, 'HH24:MI') AS end_time, video_platform, video_status
        FROM cohort_sessions WHERE cohort_id = ANY($1::int[]) AND session_date >= CURRENT_DATE
       ORDER BY session_date, start_time NULLS FIRST`, [cohortIds]);
   for (const row of res.rows) {
@@ -266,7 +270,7 @@ const getCohort = async (req, reply) => {
     const [sessions, announcements, resources] = await Promise.all([
       query(
         `SELECT id, title, description, type, to_char(session_date, 'YYYY-MM-DD') AS session_date,
-                to_char(start_time, 'HH24:MI') AS start_time, to_char(end_time, 'HH24:MI') AS end_time, video_url
+                to_char(start_time, 'HH24:MI') AS start_time, to_char(end_time, 'HH24:MI') AS end_time, video_url, video_platform, video_status, cancelled_at
            FROM cohort_sessions WHERE cohort_id = $1 ORDER BY session_date, start_time NULLS FIRST`, [id]),
       query(
         `SELECT a.id, a.title, a.content, a.created_at, u.name AS author_name
@@ -664,23 +668,84 @@ const createSession = async (req, reply) => {
     if (cohort.type === 'fixed' && (sessionDate < cohort.start_date || sessionDate > cohort.end_date)) {
       throw new HttpError(400, 'La séance doit avoir lieu pendant la période de la cohorte.');
     }
+    const platform = String(b.video_platform || '').trim();
+    const useApi = Boolean(platform) && platform !== 'external';
+    if (useApi && !videoManager.isPlatform(platform)) throw new HttpError(400, 'Plateforme de visioconférence inconnue.');
+    // Un lien saisi à la main n'est conservé que sans plateforme API : jamais mélangé avec une réunion créée par API.
+    const manualUrl = useApi ? null : url(b.video_url, 'Le lien de visioconférence');
     const res = await query(
       `INSERT INTO cohort_sessions (cohort_id, title, description, type, session_date, start_time, end_time, video_url, created_by)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id, title`,
       [cohort.id, text(b.title, 255, 'Le titre', { required: true }), text(b.description, 3000, 'La description'),
-       type, sessionDate, start, end, url(b.video_url, 'Le lien de visioconférence'), req.user.id]
+       type, sessionDate, start, end, manualUrl, req.user.id]
     );
-    return reply.code(201).send({ id: res.rows[0].id });
+    const created = { ...res.rows[0], start_time: start, end_time: end };
+    if (useApi) {
+      try {
+        await videoManager.provision(created, platform);
+      } catch (videoError) {
+        // La plateforme a échoué : la séance n'est PAS créée (aucune séance fantôme, aucun faux lien).
+        await query('DELETE FROM cohort_sessions WHERE id = $1', [created.id]);
+        throw videoError;
+      }
+    }
+    notifyCohort(cohort.id, { type: 'session_new', title: 'Nouvelle séance programmée', body: `« ${created.title} » le ${sessionDate}${start ? ` à ${start}` : ''} (${cohort.name}).`, link: '/dashboard/student/seances', sessionId: created.id });
+    return reply.code(201).send({ id: created.id, video_platform: useApi ? platform : null });
   } catch (error) { return send(reply, error, 'createSession error:'); }
 };
 
 const deleteSession = async (req, reply) => {
   try {
     const { cohort } = await requireManage(req);
-    const res = await query('DELETE FROM cohort_sessions WHERE id = $1 AND cohort_id = $2', [toId(req.params.itemId), cohort.id]);
+    const res = await query('DELETE FROM cohort_sessions WHERE id = $1 AND cohort_id = $2 RETURNING title, cancelled_at', [toId(req.params.itemId), cohort.id]);
     if (!res.rowCount) throw new HttpError(404, 'Séance introuvable.');
+    // Une séance supprimée est signalée comme annulée (sauf si elle l'était déjà).
+    const gone = res.rows[0];
+    if (!gone.cancelled_at) notifyCohort(cohort.id, { type: 'session_cancelled', title: 'Séance annulée', body: `La séance « ${gone.title} » (${cohort.name}) a été annulée.` });
     return reply.send({ ok: true });
   } catch (error) { return send(reply, error, 'deleteSession error:'); }
+};
+
+// Modification d'une séance : notifie les étudiants confirmés si le titre, la date ou l'horaire change.
+const updateSession = async (req, reply) => {
+  try {
+    const { cohort } = await requireManage(req);
+    const id = toId(req.params.itemId);
+    const { rows: [cur] } = await query(
+      `SELECT title, description, to_char(session_date, 'YYYY-MM-DD') AS session_date, to_char(start_time, 'HH24:MI') AS start_time,
+              to_char(end_time, 'HH24:MI') AS end_time, cancelled_at FROM cohort_sessions WHERE id = $1 AND cohort_id = $2`, [id, cohort.id]);
+    if (!cur) throw new HttpError(404, 'Séance introuvable.');
+    if (cur.cancelled_at) throw new HttpError(409, 'Une séance annulée ne peut plus être modifiée.');
+    const b = req.body || {};
+    const has = (k) => Object.prototype.hasOwnProperty.call(b, k);
+    const title = has('title') ? text(b.title, 255, 'Le titre', { required: true }) : cur.title;
+    const description = has('description') ? text(b.description, 3000, 'La description') : cur.description;
+    const sessionDate = has('session_date') ? date(b.session_date, 'La date', { required: true }) : cur.session_date;
+    const start = has('start_time') ? time(b.start_time, "L'heure de début") : cur.start_time;
+    const end = has('end_time') ? time(b.end_time, "L'heure de fin") : cur.end_time;
+    if (start && end && end <= start) throw new HttpError(400, "L'heure de fin doit être postérieure à l'heure de début.");
+    if (cohort.type === 'fixed' && (sessionDate < cohort.start_date || sessionDate > cohort.end_date)) throw new HttpError(400, 'La séance doit avoir lieu pendant la période de la cohorte.');
+    const changedWhen = sessionDate !== cur.session_date || (start || '') !== (cur.start_time || '');
+    await query(
+      'UPDATE cohort_sessions SET title = $1, description = $2, session_date = $3, start_time = $4, end_time = $5, reminder_sent_at = CASE WHEN $6 THEN NULL ELSE reminder_sent_at END WHERE id = $7',
+      [title, description, sessionDate, start, end, changedWhen, id]);
+    if (title !== cur.title || changedWhen || (end || '') !== (cur.end_time || '')) {
+      notifyCohort(cohort.id, { type: 'session_updated', title: 'Séance modifiée', body: `« ${title} » : ${sessionDate}${start ? ` à ${start}` : ''} (${cohort.name}).`, link: '/dashboard/student/seances', sessionId: id });
+    }
+    return reply.send({ ok: true });
+  } catch (error) { return send(reply, error, 'updateSession error:'); }
+};
+
+// Annulation : la séance reste dans l'historique, mais plus aucun lien de connexion n'est délivré.
+const cancelSession = async (req, reply) => {
+  try {
+    const { cohort } = await requireManage(req);
+    const id = toId(req.params.itemId);
+    const res = await query('UPDATE cohort_sessions SET cancelled_at = NOW() WHERE id = $1 AND cohort_id = $2 AND cancelled_at IS NULL RETURNING title', [id, cohort.id]);
+    if (!res.rowCount) throw new HttpError(404, 'Séance introuvable ou déjà annulée.');
+    notifyCohort(cohort.id, { type: 'session_cancelled', title: 'Séance annulée', body: `La séance « ${res.rows[0].title} » (${cohort.name}) a été annulée.`, link: '/dashboard/student/seances', sessionId: id });
+    return reply.send({ ok: true });
+  } catch (error) { return send(reply, error, 'cancelSession error:'); }
 };
 
 const createAnnouncement = async (req, reply) => {
@@ -820,7 +885,7 @@ const listCalendar = async (req, reply) => {
   try {
     const res = await query(
       `SELECT x.id, x.cohort_id, x.title, x.description, x.type, to_char(x.session_date, 'YYYY-MM-DD') AS session_date,
-              to_char(x.start_time, 'HH24:MI') AS start_time, to_char(x.end_time, 'HH24:MI') AS end_time, x.video_url,
+              to_char(x.start_time, 'HH24:MI') AS start_time, to_char(x.end_time, 'HH24:MI') AS end_time, x.video_url, x.video_platform, x.video_status,
               c.name AS cohort_name, c.teacher_id, t.name AS teacher_name
          FROM cohort_sessions x
          JOIN cohorts c ON c.id = x.cohort_id
@@ -831,11 +896,35 @@ const listCalendar = async (req, reply) => {
   } catch (error) { return send(reply, error, 'cohort calendar error:'); }
 };
 
+// Annonces et devoirs/quiz de toutes les cohortes (administration : pages Communication et Évaluations).
+const listAllAnnouncements = async (req, reply) => {
+  try {
+    const res = await query(
+      `SELECT a.id, a.cohort_id, a.title, a.content, a.created_at, c.name AS cohort_name, u.name AS author_name
+         FROM cohort_announcements a JOIN cohorts c ON c.id = a.cohort_id LEFT JOIN users u ON u.id = a.author_id
+        ORDER BY a.created_at DESC LIMIT 200`
+    );
+    return reply.send({ announcements: res.rows });
+  } catch (error) { return send(reply, error, 'list announcements error:'); }
+};
+const listAllResources = async (req, reply) => {
+  try {
+    const res = await query(
+      `SELECT r.id, r.cohort_id, r.type, r.title, r.description, r.url, to_char(r.due_date, 'YYYY-MM-DD') AS due_date, r.created_at,
+              c.name AS cohort_name, u.name AS author_name
+         FROM cohort_resources r JOIN cohorts c ON c.id = r.cohort_id LEFT JOIN users u ON u.id = r.author_id
+        ORDER BY r.created_at DESC LIMIT 300`
+    );
+    return reply.send({ resources: res.rows });
+  } catch (error) { return send(reply, error, 'list resources error:'); }
+};
+
 module.exports = {
+  listAllAnnouncements, listAllResources,
   listMemberships, listCalendar,
   listCohorts, listAvailable, getPublicCohort, getCohort, createCohort, updateCohort, deleteCohort,
   setCover, deleteCover, serveCover,
   addStudent, joinCohort, cancelJoin, setEnrollmentStatus, removeStudent, setProgress,
-  createSession, deleteSession, createAnnouncement, deleteAnnouncement, createResource, deleteResource,
+  createSession, updateSession, cancelSession, deleteSession, createAnnouncement, deleteAnnouncement, createResource, deleteResource,
   getStats,
 };

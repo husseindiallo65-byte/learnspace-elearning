@@ -17,7 +17,7 @@ function downloadCredentials(items) {
   URL.revokeObjectURL(url);
 }
 
-export default function TeachersManager() {
+export default function TeachersManager({ view = "list" }) {
   const [teachers, setTeachers] = useState([]);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [bulk, setBulk] = useState("");
@@ -78,6 +78,7 @@ export default function TeachersManager() {
       {notice && <p className="admin-feedback is-success" role="status">{notice}</p>}
       {error && <p className="admin-feedback is-error" role="alert">{error}</p>}
 
+      {view === "add" && <>
       <article className="admin-tool-card">
         <h3>Créer un compte professeur</h3>
         <form className="admin-inline-form admin-teacher-form" onSubmit={addTeacher}>
@@ -110,7 +111,9 @@ export default function TeachersManager() {
         </article>
       )}
 
-      <article className="admin-tool-card">
+      </>}
+
+      {view === "list" && <article className="admin-tool-card">
         <h3>Professeurs ({teachers.length})</h3>
         <div className="admin-category-list">
           {teachers.map((t) => (
@@ -118,7 +121,7 @@ export default function TeachersManager() {
           ))}
           {!teachers.length && <small>Aucun professeur pour le moment.</small>}
         </div>
-      </article>
+      </article>}
     </>
   );
 }

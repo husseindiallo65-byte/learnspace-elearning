@@ -8,6 +8,7 @@ import Home from "./pages/Home/Home.jsx";
 import Categories from "./pages/Categories/Categories.jsx";
 import Contact from "./pages/Contact/Contact.jsx";
 import Auth from "./pages/Auth/Auth.jsx";
+import { ForgotPassword, ResetPassword, VerifyEmail } from "./pages/Auth/PasswordPages.jsx";
 import Formations from "./pages/Formations/Formations.jsx";
 import FormationDetail from "./pages/FormationDetail/FormationDetail.jsx";
 import Course from "./pages/Course/Course.jsx";
@@ -107,6 +108,9 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/inscription" element={<Auth mode="register" />} />
           <Route path="/connexion" element={<Auth mode="login" />} />
+          <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
+          <Route path="/reinitialiser-mot-de-passe" element={<ResetPassword />} />
+          <Route path="/verifier-email" element={<VerifyEmail />} />
           <Route path="/formations" element={<Formations />} />
           <Route path="/categories" element={<Categories />} />
           <Route path="/contact" element={<Contact />} />

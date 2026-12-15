@@ -17,12 +17,16 @@ import {
   Users,
   UsersRound,
   X,
+  Film,
+  Radio,
 } from "lucide-react";
 import { useAuth } from "../../../auth/AuthContext.jsx";
 import { getSiteSettings } from "../../../utils/adminSettings.js";
 import NotFound from "../../NotFound.jsx";
 import { Avatar, BACK, EXPO, Pane, PaneHead, RiseTitle, useOutsideClose } from "../student/ui.jsx";
 import CohortsSection from "../../../components/cohorts/CohortsSection.jsx";
+import LiveSessions from "../../../components/live/LiveSessions.jsx";
+import Replays from "../../../components/live/Replays.jsx";
 import useTeacherData from "./useTeacherData.js";
 import { AssistanceView, CoursView, OverviewView, QuizView, StudentsView } from "./views.jsx";
 import logoUrl from "../../../assets/logo.png";
@@ -33,11 +37,13 @@ const SECTIONS = {
   cours: { label: "Mes cours", icon: BookOpen },
   etudiants: { label: "Mes étudiants", icon: Users },
   cohortes: { label: "Mes cohortes", icon: UsersRound },
+  seances: { label: "Mes séances", icon: Radio },
+  enregistrements: { label: "Mes enregistrements", icon: Film },
   quiz: { label: "Quiz", icon: ClipboardCheck },
   parametres: { label: "Paramètres", icon: Settings },
   assistance: { label: "Assistance", icon: LifeBuoy },
 };
-const MAIN_NAV = ["apercu", "cours", "etudiants", "cohortes", "quiz"];
+const MAIN_NAV = ["apercu", "cours", "etudiants", "cohortes", "seances", "enregistrements", "quiz"];
 const PALETTES = [
   { id: "sage", label: "Sauge", swatch: "#00f08b" },
   { id: "ocean", label: "Océan", swatch: "#2a6f9a" },
@@ -181,6 +187,8 @@ export default function TeacherDashboard() {
     cours: <CoursView data={data} />,
     etudiants: <StudentsView data={data} />,
     cohortes: <CohortsSection role="teacher" basePath="/dashboard/teacher/cohortes" />,
+    seances: <LiveSessions role="teacher" cohortPath="/dashboard/teacher/cohortes" />,
+    enregistrements: <Replays role="teacher" />,
     quiz: <QuizView data={data} />,
     parametres: <SettingsView theme={theme} palette={palette} onTheme={setTheme} onPalette={setPalette} user={user} />,
     assistance: <AssistanceView />,

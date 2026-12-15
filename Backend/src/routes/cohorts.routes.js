@@ -16,6 +16,8 @@ async function cohortRoutes(fastify) {
   fastify.get('/available', student, c.listAvailable);
   fastify.get('/memberships', admin, c.listMemberships);
   fastify.get('/calendar', admin, c.listCalendar);
+  fastify.get('/announcements', admin, c.listAllAnnouncements);
+  fastify.get('/resources', admin, c.listAllResources);
   fastify.post('/', admin, c.createCohort);
 
   fastify.get('/:id', c.getCohort);
@@ -35,6 +37,8 @@ async function cohortRoutes(fastify) {
   fastify.put('/:id/students/:studentId/progress', staff, c.setProgress);
 
   fastify.post('/:id/sessions', staff, c.createSession);
+  fastify.put('/:id/sessions/:itemId', staff, c.updateSession);
+  fastify.post('/:id/sessions/:itemId/cancel', staff, c.cancelSession);
   fastify.delete('/:id/sessions/:itemId', staff, c.deleteSession);
   fastify.post('/:id/announcements', staff, c.createAnnouncement);
   fastify.delete('/:id/announcements/:itemId', staff, c.deleteAnnouncement);

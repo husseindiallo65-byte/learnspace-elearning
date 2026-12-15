@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { listNotificationsApi, markNotificationsReadApi } from "../../../utils/apiLive.js";
 import { useAuth } from "../../../auth/AuthContext.jsx";
 import { getCatalogCourses } from "../../../data/courses.js";
 import {
@@ -63,19 +64,20 @@ const byDateDesc = (a, b) => new Date(b.date) - new Date(a.date);
 export default function useStudentData() {
   const { user } = useAuth();
   const [version, setVersion] = useState(0);
-  const [api, setApi] = useState({ enrollments: [], quizResults: [], favorites: [], loaded: false });
+  const [api, setApi] = useState({ enrollments: [], quizResults: [], favorites: [], serverNotifications: [], loaded: false });
   const [readIds, setReadIds] = useState(() => readSet(READ_KEY));
 
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.allSettled([getEnrollmentsApi(), getQuizResultsApi(), getFavoritesApi()]).then(([enr, quiz, fav]) => {
+    Promise.allSettled([getEnrollmentsApi(), getQuizResultsApi(), getFavoritesApi(), listNotificationsApi()]).then(([enr, quiz, fav, notif]) => {
       if (cancelled) return;
       setApi({
         enrollments: enr.status === "fulfilled" ? enr.value?.enrollments || [] : [],
         quizResults: quiz.status === "fulfilled" && Array.isArray(quiz.value) ? quiz.value : [],
         favorites: fav.status === "fulfilled" ? fav.value?.favorites || [] : [],
+        serverNotifications: notif.status === "fulfilled" ? notif.value?.notifications || [] : [],
         loaded: true,
       });
     });
@@ -182,13 +184,14 @@ export default function useStudentData() {
       return { start, end, lessons };
     });
 
-    // Notifications : uniquement des événements réellement enregistrés.
+    // Notifications : uniquement des événements réellement enregistrés (séances, rappels, replays : issus du serveur).
     const notifications = [
+      ...api.serverNotifications.map((item) => ({ id: `srv-${item.id}`, kind: "live", date: item.created_at, text: item.body ? `${item.title} — ${item.body}` : item.title, to: item.link || "/dashboard/student/seances", serverRead: Boolean(item.read_at) })),
       ...certificates.map((item) => ({ id: `cert-${item.id}`, kind: "certificate", date: item.completionDate, text: `Certificat obtenu : ${item.courseName}`, to: `/certificats/${item.courseId}` })),
       ...quizResults.slice(0, 8).map((item) => ({ id: `quiz-${item.quizId}-${item.date}`, kind: "quiz", date: item.date, text: `Résultat de quiz : ${item.score}% — ${item.quizTitle || item.courseTitle}`, to: "/dashboard/student/quiz" })),
       ...finished.filter((course) => course.finishedAt).map((course) => ({ id: `done-${course.id}`, kind: "done", date: course.finishedAt, text: `Formation terminée : ${course.title}`, to: `/formations/${course.id}` })),
       ...followed.filter((course) => enrolledAt[course.id]).map((course) => ({ id: `enr-${course.id}`, kind: "enroll", date: enrolledAt[course.id], text: `Inscription confirmée : ${course.title}`, to: course.resumeUrl })),
-    ].sort(byDateDesc).slice(0, 20);
+    ].sort(byDateDesc).slice(0, 30);
 
     return {
       profile,
@@ -214,6 +217,7 @@ export default function useStudentData() {
     const next = new Set([...readIds, ...data.notifications.map((item) => item.id)]);
     localStorage.setItem(READ_KEY, JSON.stringify([...next]));
     setReadIds(next);
+    markNotificationsReadApi().catch(() => {});
   }, [readIds, data.notifications]);
 
   const toggleFavorite = useCallback((courseId) => {
@@ -225,5 +229,6 @@ export default function useStudentData() {
     refresh();
   }, [refresh]);
 
-  return { ...data, loaded: api.loaded, readIds, unread: data.notifications.filter((item) => !readIds.has(item.id)).length, markAllRead, toggleFavorite, refresh };
+  const allRead = new Set([...readIds, ...data.notifications.filter((item) => item.serverRead).map((item) => item.id)]);
+  return { ...data, loaded: api.loaded, readIds: allRead, unread: data.notifications.filter((item) => !allRead.has(item.id)).length, markAllRead, toggleFavorite, refresh };
 }

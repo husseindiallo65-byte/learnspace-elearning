@@ -17,6 +17,12 @@ const adminFetch = async (endpoint, options = {}) => {
 
 export const listUsersApi = () => adminFetch('/users');
 export const listEnrollmentsApi = () => adminFetch('/enrollments');
+export const listSecurityLogsApi = (filters = {}) => {
+  const params = new URLSearchParams(Object.entries(filters).filter(([, v]) => v !== '' && v != null));
+  return adminFetch(`/security-logs?${params}`);
+};
+export const listPaymentsApi = () => adminFetch('/payments');
+export const listQuizResultsApi = () => adminFetch('/quiz-results');
 export const getAdminStatsApi = () => adminFetch('/stats');
 export const deleteEnrollmentApi = (id) => adminFetch(`/enrollments/${id}`, { method: 'DELETE' });
 export const listTeachersApi = () => adminFetch('/users?role=teacher');

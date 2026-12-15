@@ -6,7 +6,17 @@ const { ROLES, serializeUser } = require('../config/roles');
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_IMPORT = 500;
 
-const generatePassword = () => crypto.randomBytes(9).toString('base64url');
+const { passwordError } = require('../security/passwordPolicy');
+const BCRYPT_COST = Number(process.env.BCRYPT_COST || 12);
+
+// Mot de passe temporaire : 14 caractères aléatoires (CSPRNG) contenant forcément minuscule, majuscule et chiffre.
+const generatePassword = () => {
+  const pick = (chars) => chars[crypto.randomInt(chars.length)];
+  const lower = 'abcdefghjkmnpqrstuvwxyz', upper = 'ABCDEFGHJKMNPQRSTUVWXYZ', digits = '23456789';
+  const chars = [pick(lower), pick(upper), pick(digits), ...Array.from({ length: 11 }, () => pick(lower + upper + digits))];
+  for (let i = chars.length - 1; i > 0; i -= 1) { const j = crypto.randomInt(i + 1); [chars[i], chars[j]] = [chars[j], chars[i]]; }
+  return chars.join('');
+};
 
 // Crée un professeur. Retourne { user, password, generated } ou lève une erreur { status, message }.
 async function createTeacher({ name, email, password, bio }) {
@@ -17,18 +27,17 @@ async function createTeacher({ name, email, password, bio }) {
   }
   const generated = !password;
   const plain = generated ? generatePassword() : String(password);
-  if (plain.length < 8) {
-    throw { status: 400, message: 'Le mot de passe doit contenir au moins 8 caractères.' };
-  }
+  const weak = generated ? null : passwordError(plain, { email: cleanEmail, name: cleanName });
+  if (weak) throw { status: 400, message: weak };
   const existing = await query('SELECT id FROM users WHERE email = $1', [cleanEmail]);
   if (existing.rows.length > 0) {
     throw { status: 409, message: 'Cet email est déjà utilisé.' };
   }
-  const hash = await bcrypt.hash(plain, 10);
+  const hash = await bcrypt.hash(plain, BCRYPT_COST);
   const result = await query(
     `INSERT INTO users (name, email, password, role, bio) VALUES ($1, $2, $3, $4, $5)
      RETURNING id, name, email, role, avatar, bio, created_at`,
-    [cleanName, cleanEmail, hash, ROLES.TEACHER, bio || null]
+    [cleanName.slice(0, 100), cleanEmail, hash, ROLES.TEACHER, bio ? String(bio).slice(0, 2000) : null]
   );
   return { user: serializeUser(result.rows[0]), password: plain, generated };
 }
@@ -159,4 +168,67 @@ const deleteTeacher = async (req, reply) => {
   }
 };
 
-module.exports = { listUsers, listEnrollments, getStats, deleteEnrollment, addTeacher, importTeachers, deleteTeacher };
+// Paiements enregistrés (table payments) : lecture seule pour l'administration.
+const listPayments = async (req, reply) => {
+  try {
+    const result = await query(
+      `SELECT p.id, p.amount::float AS amount, p.currency, p.status, p.transaction_id, p.created_at,
+              u.id AS user_id, u.name AS user_name, u.email AS user_email, c.title AS course_title
+         FROM payments p
+         LEFT JOIN users u ON u.id = p.user_id
+         LEFT JOIN courses c ON c.id = p.course_id
+        ORDER BY p.created_at DESC`
+    );
+    return reply.send({ payments: result.rows });
+  } catch (error) {
+    return handleError(reply, error, 'listPayments error:');
+  }
+};
+
+// Résultats de quiz de tous les étudiants (un enregistrement par tentative conservée).
+const listQuizResults = async (req, reply) => {
+  try {
+    const result = await query(
+      `SELECT u.id AS user_id, u.name AS user_name, u.email AS user_email,
+              r.value->>'courseId' AS course_id, r.value->>'courseTitle' AS course_title,
+              r.value->>'quizTitle' AS quiz_title, r.value->>'moduleTitle' AS module_title,
+              CASE WHEN (r.value->>'score') ~ '^[0-9]+(\\.[0-9]+)?$' THEN (r.value->>'score')::numeric END AS score,
+              r.value->>'date' AS date
+         FROM student_quiz_results q
+         JOIN users u ON u.id = q.user_id
+         CROSS JOIN LATERAL jsonb_array_elements(q.results) AS r(value)
+        ORDER BY r.value->>'date' DESC NULLS LAST`
+    );
+    return reply.send({ results: result.rows.map((r) => ({ ...r, score: r.score === null ? null : Number(r.score) })) });
+  } catch (error) {
+    return handleError(reply, error, 'listQuizResults error:');
+  }
+};
+
+// Journal de sécurité (administrateurs) : filtres par type, gravité, recherche et période ; pagination.
+const listSecurityLogs = async (req, reply) => {
+  try {
+    const q = req.query || {};
+    const where = [];
+    const params = [];
+    const add = (sql, value) => { params.push(value); where.push(sql.replace(/\?/g, `$${params.length}`)); };
+    if (typeof q.event === 'string' && q.event) add('event = ?', q.event.slice(0, 60));
+    if (['info', 'warning', 'critical'].includes(q.severity)) add('severity = ?', q.severity);
+    if (typeof q.q === 'string' && q.q.trim()) add("(COALESCE(user_email, '') ILIKE ? OR COALESCE(ip, '') ILIKE ?)", `%${q.q.trim().slice(0, 80).replace(/[%_\\]/g, '\\$&')}%`);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(q.from || '')) add('created_at >= ?', q.from);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(q.to || '')) add("created_at < (?::date + INTERVAL '1 day')", q.to);
+    const page = Math.max(1, parseInt(q.page, 10) || 1);
+    const size = 50;
+    const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const [rows, total, events] = await Promise.all([
+      query(`SELECT id, created_at, event, severity, user_id, user_email, ip, user_agent, details FROM security_logs ${clause} ORDER BY created_at DESC, id DESC LIMIT ${size} OFFSET ${(page - 1) * size}`, params),
+      query(`SELECT COUNT(*)::int AS n FROM security_logs ${clause}`, params),
+      query('SELECT event, COUNT(*)::int AS n FROM security_logs GROUP BY event ORDER BY event'),
+    ]);
+    return reply.send({ logs: rows.rows, total: total.rows[0].n, page, pageSize: size, events: events.rows });
+  } catch (error) {
+    return handleError(reply, error, 'listSecurityLogs error:');
+  }
+};
+
+module.exports = { listSecurityLogs, listPayments, listQuizResults, listUsers, listEnrollments, getStats, deleteEnrollment, addTeacher, importTeachers, deleteTeacher };
