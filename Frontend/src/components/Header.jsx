@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
-import { LogOut } from "lucide-react";
+import { LayoutDashboard, LogOut } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { getSiteSettings } from "../utils/adminSettings.js";
 
@@ -56,7 +56,6 @@ export default function Header() {
         </nav>
         {isAuthenticated ? (
           <div className="header-user is-desktop-only" ref={userRef}>
-            <Link className="button button-small header-cta" to={homePath}>Mon tableau de bord</Link>
             <button
               type="button"
               className="header-avatar"
@@ -70,6 +69,9 @@ export default function Header() {
             {menuOpen && (
               <div className="header-account-menu" role="menu">
                 <p className="header-account-name">{displayName}</p>
+                <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); navigate(homePath); }}>
+                  <LayoutDashboard size={15} /> Tableau de bord
+                </button>
                 <button type="button" role="menuitem" onClick={handleLogout}>
                   <LogOut size={15} /> Se déconnecter
                 </button>
