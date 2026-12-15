@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown as CohortChevron } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -29,6 +30,7 @@ import {
   Trash2,
   Upload,
   Users,
+  UsersRound,
   X,
 } from "lucide-react";
 import { getCatalogCourses, saveCatalogCourses } from "../../data/courses.js";
@@ -40,6 +42,9 @@ import { ThemeToggle } from "../../components/ui/theme-toggle.jsx";
 import AdminTools from "./AdminTools.jsx";
 import AdminOverview from "./AdminOverview.jsx";
 import AdminStudents from "./AdminStudents.jsx";
+import AdminCohorts from "./AdminCohorts.jsx";
+import { COHORTS_CHANGED, COHORT_PAGES, cohortPageFromPath } from "./cohortPages.js";
+import { getCohortStatsApi } from "../../utils/apiCohorts.js";
 import "./AdminDashboard.css";
 import "./AdminShell.css";
 import "./AdminDark.css";
@@ -115,9 +120,12 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
   const location = useLocation();
   const [allCourses, setAllCourses] = useState(() => stampFirstSeen(getCatalogCourses({ includeUnpublished: true })));
-  const activeSection = location.pathname.replace(/^\/admin\/?/, "") || "overview";
+  const activeSection = location.pathname.replace(/^\/admin\/?/, "").split("/")[0] || "overview";
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [cohortMenuOpen, setCohortMenuOpen] = useState(false);
+  const [pendingCohortRequests, setPendingCohortRequests] = useState(0);
+  const cohortPage = cohortPageFromPath(location.pathname);
   const [isDark, setIsDark] = useState(() => { try { return localStorage.getItem("learnspace_admin_theme") === "dark"; } catch { return false; } });
   const toggleTheme = () => setIsDark((value) => { const next = !value; try { localStorage.setItem("learnspace_admin_theme", next ? "dark" : "light"); } catch { /* stockage indisponible */ } return next; });
   const [users, setUsers] = useState([]);
@@ -143,6 +151,17 @@ export default function AdminDashboard() {
       .finally(() => active && setLoadingData(false));
     return () => { active = false; };
   }, []);
+
+  // Compteur des demandes d'inscription en attente (données réelles), actualisé à chaque action sur les cohortes.
+  useEffect(() => {
+    let active = true;
+    const refresh = () => getCohortStatsApi().then((d) => active && setPendingCohortRequests(d.totals?.pending || 0)).catch(() => {});
+    refresh();
+    window.addEventListener(COHORTS_CHANGED, refresh);
+    return () => { active = false; window.removeEventListener(COHORTS_CHANGED, refresh); };
+  }, []);
+  // Le menu reste ouvert tant qu'une de ses sous-pages est active.
+  useEffect(() => { if (activeSection === "cohorts") setCohortMenuOpen(true); }, [activeSection]);
 
   useEffect(() => {
     function close(event) {
@@ -180,6 +199,7 @@ export default function AdminDashboard() {
     { label: "Utilisateurs", items: [
       { id: "students", label: "Gestion des étudiants", icon: Users },
       { id: "users", label: "Gestion des formateurs", icon: Presentation },
+      { id: "cohorts", label: "Gestion des cohortes", icon: UsersRound, children: COHORT_PAGES },
       { id: "enrollments", label: "Gestion des inscriptions", icon: GraduationCap },
     ] },
     { label: "Contenus", items: [
@@ -196,6 +216,9 @@ export default function AdminDashboard() {
   ];
   const navigationSections = navigationGroups.flatMap((group) => group.items).concat({ id: "modules", label: "Modules et chapitres", icon: ClipboardList });
   const sectionTitles = Object.fromEntries(navigationSections.map(({ id, label }) => [id, label]));
+  const pageTitle = activeSection === "cohorts"
+    ? (COHORT_PAGES.find((p) => p.id === cohortPage)?.label || "Détails de la cohorte")
+    : sectionTitles[activeSection] || "Administration";
 
   const searchResults = useMemo(() => {
     const q = globalQuery.trim().toLocaleLowerCase("fr");
@@ -393,7 +416,37 @@ export default function AdminDashboard() {
           {navigationGroups.map((group) => (
             <div className="admin-nav-group" key={group.label}>
               <span className="admin-nav-label">{group.label}</span>
-              {group.items.map(({ id, label, icon: Icon }) => (
+              {group.items.map(({ id, label, icon: Icon, children }) => children ? (
+                <div className={`admin-nav-parent ${cohortMenuOpen ? "is-open" : ""}`} key={id}>
+                  <button
+                    type="button"
+                    className={`admin-nav-link admin-nav-toggle ${activeSection === id ? "is-active" : ""}`}
+                    onClick={() => setCohortMenuOpen((open) => !open)}
+                    aria-expanded={cohortMenuOpen}
+                    aria-controls="admin-cohorts-submenu"
+                  >
+                    <Icon size={17} /><span>{label}</span>
+                    {pendingCohortRequests > 0 && !cohortMenuOpen && <em className="admin-nav-badge" aria-label={`${pendingCohortRequests} demande(s) en attente`}>{pendingCohortRequests}</em>}
+                    <CohortChevron size={15} className="admin-nav-chevron" aria-hidden="true" />
+                  </button>
+                  {cohortMenuOpen && (
+                    <div className="admin-nav-sub" id="admin-cohorts-submenu">
+                      {children.map(({ id: subId, label: subLabel, icon: SubIcon }) => (
+                        <Link
+                          key={subId}
+                          className={`admin-nav-link admin-nav-sublink ${activeSection === id && cohortPage === subId ? "is-active" : ""}`}
+                          to={`/admin/${id}/${subId}`}
+                          aria-current={activeSection === id && cohortPage === subId ? "page" : undefined}
+                          onClick={() => setSidebarOpen(false)}
+                        >
+                          <SubIcon size={15} /><span>{subLabel}</span>
+                          {subId === "demandes" && pendingCohortRequests > 0 && <em className="admin-nav-badge" aria-label={`${pendingCohortRequests} en attente`}>{pendingCohortRequests}</em>}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
                 <Link
                   className={`admin-nav-link ${activeSection === id || (id === "courses" && activeSection === "modules") ? "is-active" : ""}`}
                   to={id === "overview" ? "/admin" : `/admin/${id}`}
@@ -472,8 +525,8 @@ export default function AdminDashboard() {
         <div className="admin-content">
           <section className="admin-heading">
             <div>
-              <h1>{sectionTitles[activeSection] || "Administration"}</h1>
-              <p>{activeSection === "overview" ? "Indicateurs et activité de la plateforme en un coup d’œil." : `Section « ${sectionTitles[activeSection] || "Administration"} ».`}</p>
+              <h1>{pageTitle}</h1>
+              <p>{activeSection === "overview" ? "Indicateurs et activité de la plateforme en un coup d’œil." : activeSection === "cohorts" ? "Gestion des cohortes : groupes, demandes, étudiants, calendrier et statistiques." : `Section « ${pageTitle} ».`}</p>
             </div>
             {activeSection === "overview" ? (
               <button type="button" className="admin-create-button" onClick={() => navigate("/admin/formations")}>
@@ -488,6 +541,8 @@ export default function AdminDashboard() {
 
         {activeSection === "overview" ? (
           <AdminOverview stats={stats} courses={allCourses} users={users} enrollments={enrollments} serverError={serverError} loading={loadingData} />
+        ) : activeSection === "cohorts" ? (
+          <AdminCohorts users={users} courses={allCourses} />
         ) : activeSection === "students" ? (
           <AdminStudents users={users} enrollments={enrollments} serverError={serverError} loading={loadingData} />
         ) : activeSection === "formations" ? (

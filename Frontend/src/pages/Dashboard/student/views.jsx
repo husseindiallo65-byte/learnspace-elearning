@@ -20,6 +20,7 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
+import CohortBanner from "../../../components/cohorts/CohortBanner.jsx";
 import { getSiteSettings } from "../../../utils/adminSettings.js";
 import { dayKey } from "../../../utils/storage.js";
 import { BarChart, EmptyState, Gauge, KpiTile, MiniBars, MiniRing, Pane, PaneHead, ProgressBar, Land } from "./ui.jsx";
@@ -162,6 +163,7 @@ export function OverviewView({ data }) {
 
   return (
     <div className="grid gap-4">
+      <CohortBanner />
       <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
         <KpiTile i={0} tone="sky" label="Formations inscrites" value={followed.length} caption={followed.length ? "dans ton parcours" : "Aucune pour l'instant"}>
           <MiniBars values={perCourse.length ? perCourse : [0]} delay={0.5} />

@@ -15,12 +15,14 @@ import {
   Sun,
   UserRound,
   Users,
+  UsersRound,
   X,
 } from "lucide-react";
 import { useAuth } from "../../../auth/AuthContext.jsx";
 import { getSiteSettings } from "../../../utils/adminSettings.js";
 import NotFound from "../../NotFound.jsx";
 import { Avatar, BACK, EXPO, Pane, PaneHead, RiseTitle, useOutsideClose } from "../student/ui.jsx";
+import CohortsSection from "../../../components/cohorts/CohortsSection.jsx";
 import useTeacherData from "./useTeacherData.js";
 import { AssistanceView, CoursView, OverviewView, QuizView, StudentsView } from "./views.jsx";
 import logoUrl from "../../../assets/logo.png";
@@ -30,11 +32,12 @@ const SECTIONS = {
   apercu: { label: "Vue d'ensemble", icon: LayoutDashboard },
   cours: { label: "Mes cours", icon: BookOpen },
   etudiants: { label: "Mes étudiants", icon: Users },
+  cohortes: { label: "Mes cohortes", icon: UsersRound },
   quiz: { label: "Quiz", icon: ClipboardCheck },
   parametres: { label: "Paramètres", icon: Settings },
   assistance: { label: "Assistance", icon: LifeBuoy },
 };
-const MAIN_NAV = ["apercu", "cours", "etudiants", "quiz"];
+const MAIN_NAV = ["apercu", "cours", "etudiants", "cohortes", "quiz"];
 const PALETTES = [
   { id: "sage", label: "Sauge", swatch: "#00f08b" },
   { id: "ocean", label: "Océan", swatch: "#2a6f9a" },
@@ -177,6 +180,7 @@ export default function TeacherDashboard() {
     apercu: <OverviewView data={data} />,
     cours: <CoursView data={data} />,
     etudiants: <StudentsView data={data} />,
+    cohortes: <CohortsSection role="teacher" basePath="/dashboard/teacher/cohortes" />,
     quiz: <QuizView data={data} />,
     parametres: <SettingsView theme={theme} palette={palette} onTheme={setTheme} onPalette={setPalette} user={user} />,
     assistance: <AssistanceView />,

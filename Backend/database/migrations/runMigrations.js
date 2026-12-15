@@ -184,6 +184,8 @@ async function runMigrations() {
       );
     `);
 
+    await require('./cohortMigrations').runCohortMigrations();
+
     console.log('All database migrations executed successfully!');
   } catch (error) {
     console.error('Migration failed:', error);

@@ -158,3 +158,16 @@
 .admin-nav-link, .admin-logout-link { min-height: 34px; }
 .admin-nav-label { padding-top: 6px; }
 .admin-search-field input, .admin-search-field input:focus, .admin-search-field input:focus-visible { border: 0 !important; outline: 0 !important; box-shadow: none !important; background: transparent !important; }
+
+/* Menu déroulant « Gestion des cohortes » */
+.admin-nav-parent { display: grid; gap: 2px; }
+.admin-nav-toggle { cursor: pointer; text-align: left; }
+.admin-nav-toggle .admin-nav-chevron { flex: 0 0 auto; margin-left: auto; transition: transform .2s ease; }
+.admin-nav-parent.is-open .admin-nav-chevron { transform: rotate(180deg); }
+.admin-nav-sub { display: grid; gap: 1px; margin: 0 0 4px 17px; padding-left: 8px; border-left: 1px solid rgb(255 255 255 / .14); }
+.admin-nav-sublink { min-height: 34px; padding: 6px 9px; font-size: 12.5px; }
+.admin-nav-badge { display: inline-grid; flex: 0 0 auto; min-width: 20px; height: 20px; padding: 0 6px; place-items: center; border-radius: 999px; background: #ff5d5d; color: #fff; font-size: 11px; font-style: normal; font-weight: 800; }
+.admin-nav-toggle .admin-nav-badge { margin-left: auto; }
+.admin-nav-toggle .admin-nav-badge + .admin-nav-chevron { margin-left: 4px; }
+.admin-nav-sublink .admin-nav-badge { margin-left: auto; }
+@media (prefers-reduced-motion: reduce) { .admin-nav-toggle .admin-nav-chevron { transition: none; } }

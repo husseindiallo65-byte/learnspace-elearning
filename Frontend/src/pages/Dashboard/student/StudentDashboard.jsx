@@ -7,6 +7,7 @@ import {
   BookOpen,
   CalendarDays,
   Check,
+  Compass,
   ClipboardCheck,
   Dumbbell,
   FileText,
@@ -24,6 +25,7 @@ import {
   Sun,
   Trash2,
   UserRound,
+  UsersRound,
   X,
 } from "lucide-react";
 import { useAuth } from "../../../auth/AuthContext.jsx";
@@ -46,11 +48,15 @@ import {
   QuizView,
 } from "./views.jsx";
 import logoUrl from "../../../assets/logo.png";
+import CohortsDiscover from "../../../components/cohorts/CohortsDiscover.jsx";
+import CohortsSection from "../../../components/cohorts/CohortsSection.jsx";
 import "./student-dashboard.css";
 
 const SECTIONS = {
   apercu: { label: "Vue d'ensemble", icon: LayoutDashboard },
   formations: { label: "Mes formations", icon: GraduationCap },
+  cohortes: { label: "Mes cohortes", icon: UsersRound },
+  "cohortes-disponibles": { label: "Cohortes disponibles", icon: Compass },
   cours: { label: "Mes cours", icon: BookOpen },
   lecons: { label: "Mes leçons", icon: PlayCircle },
   devoirs: { label: "Mes devoirs", icon: FileText },
@@ -61,7 +67,7 @@ const SECTIONS = {
   parametres: { label: "Paramètres", icon: Settings },
   assistance: { label: "Assistance", icon: LifeBuoy },
 };
-const MAIN_NAV = ["apercu", "formations", "cours", "lecons", "devoirs", "quiz", "calendrier", "certificats", "favoris"];
+const MAIN_NAV = ["apercu", "formations", "cohortes", "cohortes-disponibles", "cours", "lecons", "devoirs", "quiz", "calendrier", "certificats", "favoris"];
 const PALETTES = [
   { id: "sage", label: "Sauge", swatch: "#00f08b" },
   { id: "ocean", label: "Océan", swatch: "#2a6f9a" },
@@ -240,6 +246,8 @@ export default function StudentDashboard() {
   const views = {
     apercu: <OverviewView data={data} />,
     formations: <FormationsView data={data} />,
+    cohortes: <CohortsSection role="student" basePath="/dashboard/student/cohortes" discoverPath="/dashboard/student/cohortes-disponibles" />,
+    "cohortes-disponibles": <CohortsDiscover basePath="/dashboard/student/cohortes-disponibles" myPath="/dashboard/student/cohortes" />,
     cours: <CoursView data={data} />,
     lecons: <LeconsView data={data} />,
     devoirs: <DevoirsView />,
